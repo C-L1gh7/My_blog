@@ -53,10 +53,9 @@ const baseUrl = import.meta.env.BASE_URL;
                     </div>
                     <div>
                         <h2 class="font-mono font-black uppercase text-lg">C_L1gh7</h2>
-                        <p class="text-xs text-gray-600">光电信息科学与工程 / Retro Fan</p>
                     </div>
                 </div>
-                <p class="text-sm text-gray-600 leading-relaxed mb-4">平庸的物理生错奇数个负号，优秀的物理生错偶数个负号。</p>
+                <p class="text-sm text-gray-600 leading-relaxed mb-4">平庸的学生错奇数个负号，优秀的学生错偶数个负号。</p>
                 <div class="flex gap-4">
                     <a href="https://github.com/C-L1gh7" target="_blank" rel="noopener noreferrer" class="p-2 border border-black hover:bg-black hover:text-white transition-colors rounded-full inline-flex items-center justify-center">
                         <IconGithub className="w-4 h-4"/>
@@ -72,11 +71,26 @@ const baseUrl = import.meta.env.BASE_URL;
 
             <main class="lg:col-span-8 space-y-8">
 
+                {/* Latest Posts */}
+                <div>
+                    <div class="flex items-end justify-between border-b-2 border-black pb-4 mb-8">
+                        <h1 class="text-2xl font-black uppercase tracking-tight">Latest Posts</h1>
+                        <a href={`${baseUrl}posts`} class="font-mono text-xs font-bold hover:text-red-600 transition-colors">
+                            ALL POSTS →
+                        </a>
+                    </div>
+                    {latestPosts.length > 0 ? (
+                        <PostList client:load posts={latestPosts} />
+                    ) : (
+                        <p class="text-gray-500 font-mono text-sm">No posts found.</p>
+                    )}
+                </div>
+
                 {/* Latest Projects */}
                 {latestProjects.length > 0 && (
-                    <div>
+                    <div class="pt-8">
                         <div class="flex items-end justify-between border-b-2 border-black pb-4 mb-8">
-                            <h1 class="text-2xl font-black uppercase tracking-tight">Latest Projects</h1>
+                            <h2 class="text-2xl font-black uppercase tracking-tight">Latest Projects</h2>
                             <a href={`${baseUrl}projects`} class="font-mono text-xs font-bold hover:text-red-600 transition-colors">
                                 ALL PROJECTS →
                             </a>
@@ -135,21 +149,6 @@ const baseUrl = import.meta.env.BASE_URL;
                         </div>
                     </div>
                 )}
-
-                {/* Latest Posts */}
-                <div class="pt-8">
-                    <div class="flex items-end justify-between border-b-2 border-black pb-4 mb-8">
-                        <h2 class="text-2xl font-black uppercase tracking-tight">Latest Posts</h2>
-                        <a href={`${baseUrl}posts`} class="font-mono text-xs font-bold hover:text-red-600 transition-colors">
-                            ALL POSTS →
-                        </a>
-                    </div>
-                    {latestPosts.length > 0 ? (
-                        <PostList client:load posts={latestPosts} />
-                    ) : (
-                        <p class="text-gray-500 font-mono text-sm">No posts found.</p>
-                    )}
-                </div>
 
             </main>
         </div>

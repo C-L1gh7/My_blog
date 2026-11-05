@@ -99,7 +99,7 @@ const ProfileCard = ({ timeline = [] }: ProfileCardProps) => {
             <p className="text-sm text-gray-600 mb-6 leading-relaxed">
                 光电信息科学与工程本科在读。
                 <br />
-                平庸的物理生错奇数个负号，优秀的物理生错偶数个负号。
+                平庸的学生错奇数个负号，优秀的学生错偶数个负号。
             </p>
 
             {/* Social Links */}
