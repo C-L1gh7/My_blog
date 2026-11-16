@@ -18,9 +18,11 @@ conda create -n name python=3.13
 创建该环境后，你需要将其激活。假如你希望在其中安装第三方库，这一步更是至关重要
 
 ```bash
-conda activate name
+conda env list #在命令行中列出所有虚拟环境
+conda activate name #其中 `name` 为虚拟环境的名字
 ```
 激活该环境意味着接下来你在控制台的所有操作，都将针对刚刚你激活的虚拟环境进行。
+
 # 安装第三方库
 在激活的虚拟环境中，你可以使用 conda 或 pip 来安装第三方库。例如，安装 NumPy 和 Pandas：
 
