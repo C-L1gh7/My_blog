@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { modifiedDate } from '../../utils/modified';
 import { getFirstContentImage } from '../../utils/seo';
 
 export async function getStaticPaths() {
@@ -19,6 +20,7 @@ const pageImage = study.data.image ?? getFirstContentImage(study.body);
 <ArticleLayout
     title={study.data.title}
     description={`${study.data.course} 课程笔记 — ${study.data.title}`}
+    dateModified={modifiedDate(study)}
     backTo="studies"
     meta={[study.data.course, study.data.date]}
     ogImage={pageImage}

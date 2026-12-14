@@ -4,6 +4,7 @@ import '../styles/global.css';
 interface Props {
     title: string;
     description?: string;
+    dateModified?: string;
     ogImage?: string;
     canonicalURL?: string;
     ogType?: string;
@@ -14,6 +15,7 @@ const defaultOgImage = "https://img.cl1gh7.top/PicGo/%E5%A4%B4%E5%83%8F.jpg";
 const {
     title,
     description = "C_L1gh7 的个人博客 — 光电信息科学与工程 / 技术分享 / 项目记录",
+    dateModified,
     ogImage = defaultOgImage,
     canonicalURL,
     ogType = "website",
@@ -72,6 +74,7 @@ const baseJsonLd = [
         url: resolvedCanonical,
         name: title,
         description,
+        dateModified,
         inLanguage: "zh-CN",
         isPartOf: { "@id": `${siteRoot}#website` },
         about: { "@id": `${siteRoot}#person` },

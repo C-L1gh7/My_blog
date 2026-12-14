@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
+import { latestModification } from '../utils/modified';
 import { newestFirst } from '../utils/content';
 
 const projects = (await getCollection('projects')).sort(newestFirst);
@@ -11,6 +12,7 @@ const title = "Projects";
 
 <BaseLayout
     title={title}
+    dateModified={latestModification(projects)}
     description="袁焕予(C_L1gh7) 的项目展示"
 >
     <Navbar client:load />

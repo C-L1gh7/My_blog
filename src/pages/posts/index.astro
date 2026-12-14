@@ -3,14 +3,17 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Navbar from '../../components/Navbar';
 import PostHub from '../../components/PostHub';
 import { getCollection } from 'astro:content';
+import { latestModification } from '../../utils/modified';
 import { newestFirst, toPostSummary } from '../../utils/content';
 
-const posts = (await getCollection('posts')).sort(newestFirst).map(toPostSummary);
+const sortedPosts = (await getCollection('posts')).sort(newestFirst);
+const posts = sortedPosts.map(toPostSummary);
 const title = "Post Archive";
 ---
 
 <BaseLayout
     title={title}
+    dateModified={latestModification(sortedPosts)}
     description="袁焕予(C_L1gh7) 的全部文章"
 >
     <Navbar client:load />

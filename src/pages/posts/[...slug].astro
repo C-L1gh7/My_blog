@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import ImageLightbox from '../../components/ImageLightbox.astro';
+import { modifiedDate } from '../../utils/modified';
 import { getFirstContentImage } from '../../utils/seo';
 
 export async function getStaticPaths() {
@@ -15,6 +16,7 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await post.render();
 const pageImage = post.data.image ?? getFirstContentImage(post.body);
+const dateModified = modifiedDate(post);
 const description = post.data.excerpt || post.data.title;
 const postUrl = new URL(Astro.url.pathname, Astro.site?.origin || 'https://www.cl1gh7.top').href;
 const postJsonLd = {
@@ -24,7 +26,7 @@ const postJsonLd = {
     url: postUrl,
     mainEntityOfPage: postUrl,
     datePublished: post.data.date,
-    dateModified: post.data.date,
+    dateModified,
     inLanguage: "zh-CN",
     author: { "@id": "https://www.cl1gh7.top/#person" },
     publisher: { "@id": "https://www.cl1gh7.top/#person" },
@@ -35,6 +37,7 @@ const postJsonLd = {
 <ArticleLayout
     title={post.data.title}
     description={description}
+    dateModified={dateModified}
     backTo="posts"
     meta={[post.data.date, post.data.tag || 'GENERAL']}
     cover={post.data.image}

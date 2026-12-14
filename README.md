@@ -24,6 +24,12 @@
 | 课程笔记 | `src/content/studies/` | 必填 `course` 课程名，可选 `image` 分享图 |
 | 项目 | `src/content/projects/` | 必填 `technologies` 技术列表，可选 `image`、`codeUrl`、`docsUrl`、`videoUrl`、`description` |
 
+### 更新日期
+
+`date` 记录首次发布日期，决定文章的排序。重要修订时可以在文件开头另写一行 `updated: '2026-12-14'`，日期用引号包住并采用 `YYYY-MM-DD` 格式。后续修改时记得同步更新这个字段，或删去它以恢复自动判断。
+
+四类内容都优先采用 `updated`。省略时使用该文件最近一次可靠的 Git 提交日期。缺少历史、只拿到浅克隆的边界提交，或提交日期早于发布日期时，使用 `date`。首页和列表页取所展示内容的最近更新日期，关于页取自身文件的 Git 日期。站点地图的 `lastmod` 和页面结构化数据的 `dateModified` 共用这个结果。
+
 ### 文章示例
 
 ```markdown

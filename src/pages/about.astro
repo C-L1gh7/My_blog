@@ -1,12 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar';
+import { lastCommitDate } from '../utils/modified';
 
 const title = "About Me";
 ---
 
 <BaseLayout
     title={title}
+    dateModified={lastCommitDate('src/pages/about.astro')}
     description="关于C_L1gh7个人博客的信息"
 >
     <Navbar client:load />

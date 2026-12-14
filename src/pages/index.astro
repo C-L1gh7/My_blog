@@ -6,6 +6,7 @@ import PostList from '../components/PostList';
 import { IconGithub, IconMail } from '../components/Icons';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
+import { latestModification } from '../utils/modified';
 import { newestFirst, toPostSummary } from '../utils/content';
 
 const sortedPosts = (await getCollection('posts')).sort(newestFirst);
@@ -26,6 +27,7 @@ const baseUrl = import.meta.env.BASE_URL;
 
 <BaseLayout
     title={title}
+    dateModified={latestModification([...sortedPosts.slice(0, 3), ...latestProjects, ...sortedNotes.slice(0, 2)])}
     description="袁焕予(C_L1gh7) 的个人博客 — 分享技术、项目和学习笔记，欢迎大家"
 >
     <Navbar client:load />

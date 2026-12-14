@@ -1,10 +1,15 @@
 import { defineCollection, z } from 'astro:content';
 
+const dates = {
+  date: z.string(),
+  updated: z.string().date().optional(),
+};
+
 const posts = defineCollection({
   type: 'content',
   schema: z.object({
     title: z.string(),
-    date: z.string(),
+    ...dates,
     tag: z.string().optional().default('GENERAL'),
     excerpt: z.string().optional(),
     image: z.string().optional(),
@@ -15,7 +20,7 @@ const notes = defineCollection({
   type: 'content',
   schema: z.object({
     title: z.string(),
-    date: z.string(),
+    ...dates,
     status: z.enum(['todo', 'in-progress', 'done', 'archived']).optional().default('todo'),
     file: z.string().optional(),
   }),
@@ -26,7 +31,7 @@ const studies = defineCollection({
   schema: z.object({
     title: z.string(),
     course: z.string(),
-    date: z.string(),
+    ...dates,
     image: z.string().optional(),
   }),
 });
@@ -36,7 +41,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
-    date: z.string(),
+    ...dates,
     image: z.string().optional(),
     technologies: z.array(z.string()),
     codeUrl: z.string().optional(),
