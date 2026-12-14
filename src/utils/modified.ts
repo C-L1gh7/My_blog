@@ -9,12 +9,29 @@ function git(...args: string[]) {
             encoding: 'utf8',
             stdio: ['ignore', 'pipe', 'ignore'],
             windowsHide: true,
+            timeout: 30000,
         }).trim();
     } catch {
         // A source archive or a static build environment may have no Git history.
         return undefined;
     }
 }
+
+// Pages may check out a single commit. Fetch trees for that exact revision once,
+// without downloading old images or checking out a different working tree.
+function preparePagesHistory() {
+    const revision = process.env.CF_PAGES_COMMIT_SHA;
+    if (process.env.CF_PAGES !== '1' || !revision || !/^[a-f0-9]{40}$/i.test(revision)) return;
+    if (git('rev-parse', '--is-shallow-repository') !== 'true') return;
+
+    const source = git('remote', 'get-url', 'origin') ? 'origin' : 'https://github.com/C-L1gh7/My_blog.git';
+    const result = git('fetch', '--unshallow', '--no-tags', '--filter=blob:none', source, revision);
+    if (result === undefined) {
+        console.warn('Could not load Git history on Pages. Using available dates for each entry.');
+    }
+}
+
+preparePagesHistory();
 
 export function lastCommitDate(path: string): string | undefined {
     if (commitDates.has(path)) return commitDates.get(path);
