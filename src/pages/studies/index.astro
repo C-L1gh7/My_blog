@@ -2,9 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Navbar from '../../components/Navbar';
 import { getCollection } from 'astro:content';
+import { newestFirst } from '../../utils/content';
 
-const studies = await getCollection('studies');
-const sortedStudies = studies.sort((a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf());
+const sortedStudies = (await getCollection('studies')).sort(newestFirst);
 
 // Group by Course
 const groupedStudies = sortedStudies.reduce((acc, study) => {
@@ -12,7 +12,7 @@ const groupedStudies = sortedStudies.reduce((acc, study) => {
     if (!acc[course]) acc[course] = [];
     acc[course].push(study);
     return acc;
-}, {} as Record<string, typeof studies>);
+}, {} as Record<string, typeof sortedStudies>);
 
 const title = "Study Notes";
 const baseUrl = import.meta.env.BASE_URL;

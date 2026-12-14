@@ -3,14 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Navbar from '../../components/Navbar';
 import PostHub from '../../components/PostHub';
 import { getCollection } from 'astro:content';
+import { newestFirst, toPostSummary } from '../../utils/content';
 
-const allPosts = await getCollection('posts');
-const posts = allPosts.map(post => ({
-  ...post.data,
-  id: post.id,
-  slug: post.slug,
-}));
-
+const posts = (await getCollection('posts')).sort(newestFirst).map(toPostSummary);
 const title = "Post Archive";
 ---
 

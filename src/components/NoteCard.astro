@@ -1,6 +1,8 @@
 ---
+import type { CollectionEntry } from 'astro:content';
+
 interface Props {
-  note: any;
+  note: CollectionEntry<'notes'>;
   receiptId: string;
 }
 
@@ -18,7 +20,7 @@ const statusLabels = {
   done: 'COMPLETED',
   archived: 'ARCHIVED',
 } as const;
-const noteStatus = note.data.status as keyof typeof statusLabels;
+const noteStatus = note.data.status;
 const statusLabel = statusLabels[noteStatus];
 ---
 

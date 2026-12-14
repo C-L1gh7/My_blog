@@ -1,120 +1,94 @@
-# Astro 博客项目
+# C_L1gh7 的个人博客
 
-这是一个基于 [Astro](https://astro.build)、[React](https://reactjs.org) 和 [Tailwind CSS](https://tailwindcss.com) 构建的个人博客项目。它采用了复古/磁带风格的设计。
+[www.cl1gh7.top](https://www.cl1gh7.top/) 是一个用 Astro 5、React 18 和 Tailwind CSS 3 构建的中文静态博客。Markdown 文件保存在 GitHub 仓库里，Cloudflare Pages 负责构建和发布网站。
 
-## 项目结构
+## 在电脑上预览
 
-该项目遵循标准的 Astro 项目结构：
+在项目根目录打开终端。首次使用或 `package-lock.json` 有变化时运行 `npm ci`，然后运行 `npm run dev`。浏览器打开终端提示的地址，默认是 [localhost:4321](http://localhost:4321/)。保存文章后即可预览，按 `Ctrl+C` 停止服务。
 
-```text
-astro_blog/
-├── public/             # 静态资源（字体、图标等）
-├── src/
-│   ├── components/     # 可复用的 UI 组件（React & Astro）
-│   │   ├── Icons.tsx       #SVG 图标
-│   │   ├── Navbar.tsx      # 导航栏
-│   │   ├── PostCard.tsx    # 博客文章预览卡片
-│   │   └── ProfileCard.tsx # 侧边栏个人资料卡片
-│   ├── content/        # 内容集合
-│   │   ├── config.ts       # 内容架构定义
-│   │   └── posts/          # Markdown 博客文章（.md 文件）
-│   ├── layouts/        # 页面布局
-│   │   └── BaseLayout.astro # 主 HTML 包装器
-│   ├── pages/          # 应用路由
-│   │   ├──KXindex.astro     # 首页
-│   │   ├── about.astro     # 关于页面
-│   │   └── posts/          # 动态文章路由
-│   │       └── [...slug].astro
-│   ├── styles/         # 全局样式（如有）
-│   └── env.d.ts        # TypeScript 声明
-├── astro.config.mjs    # Astro 配置
-├── tailwind.config.mjs # Tailwind CSS 配置
-└── package.json        # 依赖和脚本
-```
+| 命令 | 用途 |
+| --- | --- |
+| `npm ci` | 按锁定版本安装依赖 |
+| `npm run dev` 或 `npm start` | 启动开发服务器 |
+| `npm run build` | 构建静态网站和站点地图，输出到 `dist/` |
+| `npm run preview` | 在本机预览上一次构建的结果 |
 
-## 维护指南
+## 写文章和笔记
 
-### 1. 添加新的博客文章
+在对应文件夹新建 `.md` 文件。文件开头的两行 `---` 之间填写标题、日期等信息，第二行 `---` 之后写正文。日期用引号包住，建议使用 `YYYY-MM-DD` 格式。文章和课程笔记的网址由文件名生成，修改已发布内容时保留原文件名。
 
-要添加一篇新文章，请在 `src/content/posts/` 目录下创建一个新的 Markdown 文件。
-文件**必须**包含以下格式的头部信息（Frontmatter）：
+| 内容 | 目录 | 除 `title`、`date` 外的字段 |
+| --- | --- | --- |
+| 博客文章 | `src/content/posts/` | 建议填写 `excerpt` 摘要，可选 `tag` 分类和 `image` 封面 |
+| 随手记 | `src/content/notes/` | 可选 `status` 状态和 `file` 附件地址 |
+| 课程笔记 | `src/content/studies/` | 必填 `course` 课程名，可选 `image` 分享图 |
+| 项目 | `src/content/projects/` | 必填 `technologies` 技术列表，可选 `image`、`codeUrl`、`docsUrl`、`videoUrl`、`description` |
+
+### 文章示例
 
 ```markdown
 ---
-title: '你的文章标题'
-date: 'YYYY-MM-DD'       # 例如：2023-10-27
-tag: '分类名称'           # 可选，默认为 'GENERAL'
-excerpt: '文章的简短摘要。'
-image: 'https://...'     # 可选，封面图片的 URL
+title: '如何管理 Anaconda 虚拟环境'
+date: '2026-04-18'
+tag: '技术分享'
+excerpt: '用几条常用命令查看、创建和切换 Python 虚拟环境。'
 ---
 
-# 这里是正文
+## 查看环境
 
-使用 Markdown 编写你的文章内容。
+运行 `conda env list`，查看这台电脑上的所有虚拟环境。
 ```
 
-### 2. 添加新的 Note
+`tag` 默认为 `GENERAL`。`excerpt` 会显示在文章卡片、搜索结果和分享描述中。首页按日期展示最近 3 篇文章和 2 个项目。所有文章都会参与正式构建，包括只有标题的文章。
 
-在 `src/content/notes/` 目录下创建 Markdown 文件，并在 Frontmatter 中填写标题、日期和状态：
+日常写作使用 Markdown（`.md`），可以插入图片、链接、代码块和数学公式。项目也配置了 `@astrojs/mdx`。需要在正文中导入 Astro 或 React 组件时，可以使用 `.mdx` 文件并显式导入组件。
+
+### 随手记示例
 
 ```markdown
 ---
-title: '需要记录的事情'
+title: '整理实验记录'
 date: '2026-09-02'
-status: todo
-file: 'https://...' # 可选，相关附件的 URL
+status: in-progress
 ---
 
-这里填写 Note 的正文。
+核对本周的实验记录，补上测量条件。
 ```
 
-`status` 用于表示 Note 当前所处的阶段，并显示在收据卡片的 `Status` 区域。该字段只接受以下四个值：
+| `status` | 收据上显示的文字 | 含义 |
+| --- | --- | --- |
+| `todo` | TODO | 待处理，默认值 |
+| `in-progress` | IN PROGRESS | 进行中 |
+| `done` | COMPLETED | 已完成 |
+| `archived` | ARCHIVED | 已归档 |
 
-| 字段值 | 页面显示 | 适用场景 |
-| :--- | :--- | :--- |
-| `todo` | `TODO` | 尚未开始、等待处理的事项 |
-| `in-progress` | `IN PROGRESS` | 正在处理或持续推进的事项 |
-| `done` | `COMPLETED` | 已经处理完成的事项 |
-| `archived` | `ARCHIVED` | 不再推进，但仍需保留的历史记录 |
+### 项目、图片和附件
 
-`status` 可以省略，省略时默认为 `todo`。状态值必须使用表格中的英文小写格式，否则 Astro 内容校验会在构建时报告错误。
+- 项目介绍写在 Markdown 正文中。技术列表写作 `technologies: ["Python", "NumPy"]`。填写代码、文档或视频地址后，卡片会显示对应按钮。
+- 博客图片主要托管在 Cloudflare R2。封面可以写作 `image: 'https://img.cl1gh7.top/PicGo/文件名.jpg'`，正文用 `![图片说明](图片地址)`。
+- 本地 PDF 放在 `public/docs/`，例如 `docsUrl: '/docs/尖端放电教学微视频.pdf'`。其他本地资源也通过 `public/` 下的相对路径从网站根目录访问。
+- 数学公式使用 `$...$` 或 `$$...$$`，构建时由 `remark-math` 和 `rehype-katex` 处理。
 
-### 3. 图片使用指南
+## 修改网站
 
-**方式一：本地图片（推荐）**
-1. 将图片放入 `public/` 文件夹（建议新建 `public/images/` 文件夹）。
-2. 在 Frontmatter 中使用绝对路径引用：
-   ```yaml
-   image: '/images/my-pic.jpg'  # 对应文件 public/images/my-pic.jpg
-   ```
+| 修改目标 | 文件 |
+| --- | --- |
+| 首页、手机端个人信息 | `src/pages/index.astro` |
+| 桌面端资料和最近动态 | `src/components/ProfileCard.tsx` |
+| 导航栏 | `src/components/Navbar.tsx` |
+| 文章卡片、搜索和分类 | `src/components/PostCard.tsx`、`PostList.tsx`、`PostHub.tsx` |
+| 首页和项目页的项目卡片 | `src/components/ProjectCard.astro`，首页使用 `compact`，项目页的倾斜交互在 `src/pages/projects.astro` |
+| 文章和课程笔记的通用版式 | `src/layouts/ArticleLayout.astro`、`src/styles/article.css` |
+| 文章图片预览、缩放和拖动 | `src/components/ImageLightbox.astro` |
+| 随手记收据 | `src/components/NoteCard.astro` |
+| 关于页 | `src/pages/about.astro`，可通过 `/about/` 直接访问 |
+| 网站标志 | 修改 `src/assets/logo.svg` 一处，构建时生成 `/favicon.svg` 和 `/logo.svg` |
+| 全局布局、分享信息、样式 | `src/layouts/BaseLayout.astro`、`src/styles/global.css`、`tailwind.config.mjs` |
+| 内容字段、排序和摘要 | `src/content/config.ts`、`src/utils/content.ts` |
+| 站点地址、站点地图和 Markdown 插件 | `astro.config.mjs` |
 
-**方式二：在线图片**
-直接填写完整的图片 URL 地址即可。
+## 发布到 Cloudflare Pages
 
-### 4. 修改 UI 组件
+先运行 `npm run build`，再用 `npm run preview` 检查需要发布的页面。将准备好的源码提交推送到 GitHub 的 `main` 分支后，Cloudflare Pages 项目 `cl1gh7` 自动运行 `npm run build` 并发布 `dist/`。构建状态可以在 GitHub 提交的 Cloudflare Pages 检查记录中查看。
 
-- **导航栏：** 编辑 `src/components/Navbar.tsx`。
-- **个人信息：** 编辑 `src/components/ProfileCard.tsx` 以更新头像、简介和社交链接。
-- **文章预览：** 编辑 `src/components/PostCard.tsx` 以更改文章在列表页的显示方式。
-- **图标：** 在 `src/components/Icons.tsx` 中添加或修改 SVG 图标。
-
-### 5. 布局与样式
-
-- **全局布局：** `src/layouts/BaseLayout.astro` 包含了 `<html>`、`<head>` 和 `<body>` 标签，以及全局样式（字体、滚动条等）。
-- **样式：** 项目使用 Tailwind CSS。你可以修改 `tailwind.config.mjs` 来自定义主题（如颜色、字体）。
-
-### 6. 配置
-
-- **内容架构：** 如果你想为博客文章添加新字段（例如作者、阅读时间），请更新 `src/content/config.ts` 中的架构定义。
-- **Astro 配置：** `astro.config.mjs` 处理 React 和 Tailwind 等集成配置。
-
-## 开发命令
-
-在终端中从项目根目录运行以下命令：
-
-| 命令                      | 作用                                             |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | 安装依赖                                         |
-| `npm run dev`             | 在 `localhost:4321` 启动本地开发服务器           |
-| `npm run build`           | 构建生产环境站点到 `./dist/` 目录                |
-| `npm run preview`         | 在本地预览构建后的站点                           |
+线上使用根路径 `/`，站点地图入口为 [sitemap-index.xml](https://www.cl1gh7.top/sitemap-index.xml)。

@@ -6,7 +6,7 @@ date: '2026-02-13'
 
 tag: '技术分享'
 
-excerpt: '本文介绍了在 Windows 系统中通过修改 config.xml 配置文件删除认证信息，从而重置 Syncthing Web 界面密码的方法。'
+excerpt: '在 Windows 上安装 PicGo 的 S3 插件时，点击安装后又回到未安装状态。我从日志中找到了 Node.js 缓存目录的写入权限问题，并记录了解决步骤。'
 
 ---
 
