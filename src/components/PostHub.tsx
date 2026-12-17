@@ -2,12 +2,12 @@ import React, { useMemo, useState, useRef, useLayoutEffect } from 'react';
 import PostList from './PostList';
 import type { PostProps } from './PostCard';
 import { IconFilter, IconSort, IconShuffle } from './Icons';
+import { GlassTabs } from './liquid-glass/glass-tabs';
 
 interface PostHubProps {
     initialPosts: PostProps[];
 }
 
-const tagButton = 'border border-black px-2 py-2 sm:px-3 text-[11px] font-bold uppercase tracking-wider transition-colors active:scale-95';
 const actionButton = 'flex flex-1 items-center justify-center gap-2 px-4 py-2.5 sm:py-2 border border-black hover:bg-black hover:text-white active:scale-95 transition-colors font-mono text-xs font-bold uppercase md:flex-none';
 
 const PostHub: React.FC<PostHubProps> = ({ initialPosts }) => {
@@ -15,7 +15,10 @@ const PostHub: React.FC<PostHubProps> = ({ initialPosts }) => {
     const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
     const [randomPosts, setRandomPosts] = useState<PostProps[] | null>(null);
 
-    const allTags = useMemo(() => Array.from(new Set(initialPosts.map(post => post.tag || 'GENERAL'))), [initialPosts]);
+    const categories = useMemo(() => {
+        const tags = new Set(initialPosts.map(post => post.tag || 'GENERAL'));
+        return [{ value: '', label: 'ALL' }, ...Array.from(tags, tag => ({ value: tag, label: tag }))];
+    }, [initialPosts]);
     const filteredPosts = useMemo(() => {
         if (randomPosts) return randomPosts;
 
@@ -43,40 +46,33 @@ const PostHub: React.FC<PostHubProps> = ({ initialPosts }) => {
         setSelectedTag(null);
     };
 
-    const clearFilters = () => {
-        setSelectedTag(null);
+    const selectCategory = (tag: string) => {
+        setSelectedTag(tag || null);
         setRandomPosts(null);
-        setSortOrder('newest');
+        if (!tag) setSortOrder('newest');
     };
 
     return (
         <div className="space-y-6 sm:space-y-8">
             <div className="flex flex-col gap-3 border-2 border-black bg-white p-3 shadow-[4px_4px_0px_#ccc] sm:p-4 md:flex-row md:items-center md:justify-between">
-                <div className="flex items-center gap-3" role="group" aria-label="按文章分类筛选">
+                <div className="flex min-w-0 items-center gap-3">
                     <span className="hidden shrink-0 items-center gap-1 font-mono text-xs font-bold text-gray-500 sm:flex">
                         <IconFilter className="size-3" /> FILTERS
                     </span>
-                    <div className="flex flex-1 flex-wrap gap-1.5 sm:gap-2">
-                        <button
-                            onClick={clearFilters}
-                            aria-pressed={!selectedTag && !randomPosts}
-                            className={`${tagButton} text-gray-500 hover:bg-gray-100 hover:text-black aria-pressed:bg-black aria-pressed:text-white`}
-                        >
-                            ALL
-                        </button>
-                        {allTags.map(tag => (
-                            <button
-                                key={tag}
-                                aria-pressed={selectedTag === tag}
-                                onClick={() => {
-                                    setSelectedTag(tag === selectedTag ? null : tag);
-                                    setRandomPosts(null);
-                                }}
-                                className={`${tagButton} hover:bg-gray-100 aria-pressed:border-red-600 aria-pressed:bg-red-600 aria-pressed:text-white`}
-                            >
-                                {tag}
-                            </button>
-                        ))}
+                    <div onClickCapture={event => {
+                        // The radio group only reports changes. Keep the archive's repeat-click shortcuts.
+                        if (!(event.target instanceof Element) || !event.target.closest('[role="radio"][aria-checked="true"]')) return;
+                        event.stopPropagation();
+                        if (selectedTag) setSelectedTag(null);
+                        else setSortOrder('newest');
+                    }}>
+                        <GlassTabs
+                            aria-label="按文章分类筛选"
+                            options={categories}
+                            value={randomPosts ? null : (selectedTag ?? '')}
+                            onValueChange={selectCategory}
+                            className="max-sm:[&_[role=radio]]:px-2! max-sm:[&_[role=radio]]:text-xs!"
+                        />
                     </div>
                 </div>
 
