@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
-import tailwind from '@astrojs/tailwind';
+import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
+import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -32,9 +33,10 @@ const collectPageDates = {
 export default defineConfig({
   site: 'https://www.cl1gh7.top/',
   base: '/',
+  compressHTML: true,
+  vite: { plugins: [tailwindcss()] },
   integrations: [
     react(),
-    tailwind(),
     mdx(),
     collectPageDates,
     sitemap({
@@ -64,7 +66,9 @@ export default defineConfig({
     })
   ],
   markdown: {
-    remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeKatex]
+    processor: unified({
+      remarkPlugins: [remarkMath],
+      rehypePlugins: [rehypeKatex],
+    }),
   }
 });

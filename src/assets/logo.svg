@@ -1,8 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-  <title>C_L1gh7 logo option 1</title>
-  <desc>A bold square logo with a single letter C for C_L1gh7.</desc>
-  <rect width="512" height="512" rx="112" fill="#f0f0ed"/>
-  <rect x="54" y="54" width="404" height="404" rx="86" fill="#101010"/>
-  <path d="M367 353c-30 28-67 42-112 42-79 0-134-56-134-139 0-84 55-139 134-139 45 0 82 14 112 42l-53 51c-16-17-34-26-56-26-39 0-65 29-65 72s26 72 65 72c22 0 40-9 56-26l53 51Z" fill="#f0f0ed"/>
-  <path d="M382 130h26v252h-26z" fill="#C71F2D"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100" role="img" aria-labelledby="logo-title logo-desc">
+  <title id="logo-title">C_L1gh7 · 光谱唱片</title>
+  <desc id="logo-desc">黑胶唱片呈 C 形，顶部是双线唱纹，黄、橙、朱红三道光带从圆心向右上方延伸。</desc>
+  <style>@media (max-width: 23px) { .record-grooves { display: none } }</style>
+  <g transform="rotate(-26 50 50)">
+    <circle cx="50" cy="50" r="49.7" fill="#F7F2E4"/>
+    <path fill="#171714" d="M94.369 32A48 48 0 1 0 94.369 68H50A18 18 0 1 1 50 32Z"/>
+    <g class="record-grooves" fill="none" stroke="#F7F2E4" stroke-width="1.55" stroke-linecap="round">
+      <path d="M23.646 81.408A41 41 0 0 1 19.531 22.566"/>
+      <path d="M35.307 11.723A41 41 0 0 1 79.493 21.519"/>
+      <path d="M44.906 13.756A36.6 36.6 0 0 1 73.526 21.963"/>
+      <path d="M78.991 78.991A41 41 0 0 1 40.777 89.949"/>
+    </g>
+    <path fill="#FFD641" d="M50 36.5H99V46H50Z"/>
+    <path fill="#FF8D2B" d="M50 45.5H99V55H50Z"/>
+    <path fill="#E04325" d="M50 54.5H99V63.5H50Z"/>
+    <circle cx="50" cy="50" r="13.5" fill="#E04325"/>
+    <circle cx="50" cy="50" r="3.9" fill="#F7F2E4"/>
+  </g>
 </svg>

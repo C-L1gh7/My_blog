@@ -1,5 +1,7 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
+import { noteStatusLabels } from '../utils/content';
+import wordmark from '../assets/wordmark.svg?url';
 
 interface Props {
   note: CollectionEntry<'notes'>;
@@ -7,24 +9,19 @@ interface Props {
 }
 
 const { note, receiptId } = Astro.props;
-const { Content } = await note.render();
+const { Content } = await render(note);
 const noteDate = new Date(note.data.date);
 const formattedDate = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
 }).format(noteDate);
-const statusLabels = {
-  todo: 'TODO',
-  'in-progress': 'IN PROGRESS',
-  done: 'COMPLETED',
-  archived: 'ARCHIVED',
-} as const;
 const noteStatus = note.data.status;
-const statusLabel = statusLabels[noteStatus];
+const statusLabel = noteStatusLabels[noteStatus];
 ---
 
 <div
+  id={`note-${note.id}`}
   class="receipt-stage"
   data-receipt-stage
   tabindex="0"
@@ -34,7 +31,10 @@ const statusLabel = statusLabels[noteStatus];
   <article class="receipt-paper" data-receipt>
     <header class="receipt-header">
       <div>
-        <p class="receipt-brand">C_L1GH7 / NOTE DEPT.</p>
+        <p class="receipt-brand flex items-center gap-2">
+          <img src={wordmark} alt="C_L1gh7" width="80" height="21" class="h-auto w-20 shrink-0" />
+          / NOTE DEPT.
+        </p>
         <p class="receipt-subtitle">Field note receipt</p>
       </div>
       <span class="receipt-type">Note</span>
@@ -78,6 +78,7 @@ const statusLabel = statusLabels[noteStatus];
 
 <style>
   .receipt-stage {
+    scroll-margin-top: 5.5rem;
     --paper: #fffdf5;
     position: relative;
     z-index: 0;
@@ -113,6 +114,10 @@ const statusLabel = statusLabels[noteStatus];
     transform-style: preserve-3d;
     transition: max-height 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms ease-out, background-color 180ms ease;
     will-change: transform;
+  }
+
+  .receipt-stage:target .receipt-paper {
+    border-top-color: #c71f2d;
   }
 
   .receipt-paper::before,
@@ -476,6 +481,16 @@ const statusLabel = statusLabels[noteStatus];
   }
 
   const receiptStages = Array.from(document.querySelectorAll<HTMLElement>('[data-receipt-stage]'));
+
+  function revealLinkedNote() {
+    for (const stage of receiptStages) {
+      const active = stage.matches(':target');
+      stage.classList.toggle('is-expanded', active);
+      stage.setAttribute('aria-expanded', String(active));
+    }
+  }
+  revealLinkedNote();
+  window.addEventListener('hashchange', revealLinkedNote);
 
   receiptStages.forEach((stage) => {
     stage.addEventListener('focus', () => stage.setAttribute('aria-expanded', 'true'));

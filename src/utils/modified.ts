@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import type { CollectionEntry, CollectionKey } from 'astro:content';
+import { normalizeDate } from './content';
 
 const commitDates = new Map<string, string | undefined>();
 
@@ -51,10 +52,8 @@ type Entry = CollectionEntry<CollectionKey>;
 export function modifiedDate(entry: Entry) {
     if (entry.data.updated) return entry.data.updated;
 
-    // Early notes use single-digit months and some imported dates have whitespace.
-    const published = entry.data.date.trim().replace(/-(\d)(?=-|$)/g, '-0$1');
-    const path = entry.filePath ?? `src/content/${entry.collection}/${entry.id}`;
-    const committed = lastCommitDate(path);
+    const published = normalizeDate(entry.data.date);
+    const committed = entry.filePath ? lastCommitDate(entry.filePath) : undefined;
     return committed && committed >= published ? committed : published;
 }
 

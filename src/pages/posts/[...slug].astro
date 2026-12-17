@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import ImageLightbox from '../../components/ImageLightbox.astro';
 import { modifiedDate } from '../../utils/modified';
@@ -8,13 +8,13 @@ import { getFirstContentImage } from '../../utils/seo';
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
   return posts.map(post => ({
-    params: { slug: post.slug },
+    params: { slug: post.id },
     props: { post },
   }));
 }
 
 const { post } = Astro.props;
-const { Content } = await post.render();
+const { Content } = await render(post);
 const pageImage = post.data.image ?? getFirstContentImage(post.body);
 const dateModified = modifiedDate(post);
 const description = post.data.excerpt || post.data.title;
@@ -41,6 +41,7 @@ const postJsonLd = {
     backTo="posts"
     meta={[post.data.date, post.data.tag || 'GENERAL']}
     cover={post.data.image}
+    showSignature={post.data.tag === '日常生活'}
     ogImage={pageImage}
     ogType="article"
     canonicalURL={postUrl}

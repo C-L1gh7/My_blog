@@ -1,0 +1,60 @@
+/* The link stays in place while its paper surface lifts. */
+.post-link {
+    scroll-margin-top: 5rem;
+    outline-offset: 5px;
+}
+
+.post-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: linear-gradient(135deg, #0891b266, transparent, #ea580c66);
+    mix-blend-mode: overlay;
+}
+
+.post-action { gap: 2px; }
+
+.post-link:focus-visible,
+.post-link:active {
+    outline-color: #c71f2d;
+}
+
+.post-link:focus-visible article,
+.post-link:active article {
+    border-color: black;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .post-link:hover article {
+        border-color: black;
+        box-shadow: 5px 5px 0 rgb(26 26 26 / 24%), 0 14px 32px rgb(26 26 26 / 8%);
+    }
+
+    .post-link:hover h3 { color: #c71f2d; }
+    .post-link:hover .post-cover::after { opacity: .6; }
+    .post-link:hover img { filter: brightness(1.1) saturate(1.25) contrast(1.1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .post-link article {
+        transition: transform 240ms cubic-bezier(.18,.9,.3,1.12), border-color 180ms, box-shadow 220ms;
+    }
+
+    .post-link h3 { transition: color 180ms; }
+    .post-action svg { transition: transform 240ms; }
+    .post-cover img { transition: transform 480ms ease-out, filter 400ms; }
+    .post-cover::after { transition: opacity 400ms; }
+
+    @media (hover: hover) and (pointer: fine) {
+        .post-link:hover article { transform: translateY(-3px); }
+        .post-link:hover img { transform: scale(1.08); }
+        .post-link:hover .post-action svg { transform: translateX(4px); }
+    }
+
+    .post-link:active article {
+        transform: scale(.985);
+        box-shadow: none;
+        transition-duration: 90ms;
+    }
+}

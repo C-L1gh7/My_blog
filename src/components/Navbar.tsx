@@ -1,149 +1,93 @@
-import React, { useState, useEffect } from 'react';
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
-import { IconDisc } from './Icons';
+import { useState, useEffect, useRef, type CSSProperties } from 'react';
+import { GlassCard } from './liquid-glass/glass-card';
+import wordmark from '../assets/wordmark.svg?url';
+import SiteSearch from './SiteSearch';
+import '../styles/navbar.css';
 
-// NASA-style palette — warm red → orange → teal → deep blue (top → bottom)
 const navLinks = [
-    { label: 'HOME',     path: '',         color: '#C71F2D' },  // NASA red
-    { label: 'POSTS',    path: 'posts',    color: '#D45814' },  // NASA orange
-    { label: 'PROJECTS', path: 'projects', color: '#B8860B' },  // dark goldenrod
-    { label: 'NOTES',    path: 'notes',    color: '#5C8A2F' },  // olive green
-    { label: 'STUDIES',  path: 'studies',  color: '#2E7D6F' },  // teal
+    { label: 'HOME',     path: '',         color: '#C71F2D' },
+    { label: 'POSTS',    path: 'posts',    color: '#D45814' },
+    { label: 'PROJECTS', path: 'projects', color: '#B8860B' },
+    { label: 'NOTES',    path: 'notes',    color: '#5C8A2F' },
+    { label: 'STUDIES',  path: 'studies',  color: '#2E7D6F' },
 ];
 
-const Navbar = () => {
+export default function Navbar({ pathname }: { pathname: string }) {
     const [isOpen, setIsOpen] = useState(false);
-    const { scrollY } = useScroll();
-    const rotate = useTransform(scrollY, [0, 1000], [0, 540], { clamp: false });
+    const toggle = useRef<HTMLButtonElement>(null);
     const baseUrl = import.meta.env.BASE_URL;
+    const [section, detail] = pathname.slice(baseUrl.length).split('/');
 
-    // Lock body scroll when menu is open
     useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
-        }
-        return () => { document.body.style.overflow = ''; };
+        if (!isOpen) return;
+        const desktop = window.matchMedia('(min-width: 48rem)');
+        const closeMenu = () => setIsOpen(false);
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                closeMenu();
+                toggle.current?.focus({ preventScroll: true });
+            }
+        };
+        const content = document.getElementById('page-content')!;
+        const previousOverflow = document.body.style.overflow;
+        content.inert = true;
+        document.body.style.overflow = 'hidden';
+        desktop.addEventListener('change', closeMenu);
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('pagehide', closeMenu);
+        return () => {
+            content.inert = false;
+            document.body.style.overflow = previousOverflow;
+            desktop.removeEventListener('change', closeMenu);
+            window.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('pagehide', closeMenu);
+        };
     }, [isOpen]);
 
-    // Close menu on ESC key
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setIsOpen(false);
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, []);
-
-    const getHref = (path: string) => path === '' ? (baseUrl || '/') : `${baseUrl}${path}`;
+    const links = navLinks.map(({ label, path, color }, i) => (
+        <a key={label} href={path ? `${baseUrl}${path}/` : baseUrl}
+            aria-current={section === path ? (detail ? 'location' : 'page') : undefined}
+            style={{ '--ink': color, '--order': i } as CSSProperties}
+            onClick={() => setIsOpen(false)}>
+            {label}
+        </a>
+    ));
 
     return (
         <>
-            <nav className="fixed top-0 left-0 w-full z-[100] bg-[#f0f0ed]/90 backdrop-blur-sm border-b border-black/10">
-                <div className="content-container h-16 flex items-center justify-between">
-                    <a href={baseUrl || '/'} className="flex items-center gap-2 group">
-                        <IconDisc className="w-5 h-5 group-hover:rotate-180 transition-transform duration-500" />
-                        <span className="font-mono font-black italic tracking-tighter text-lg">C_L1gh7</span>
+            <nav aria-label="主导航" data-glass-skip="" className="fixed inset-x-0 top-0 z-[100] isolate rounded-b-[20px] shadow-[0_2px_12px_#16150f12]">
+                <GlassCard aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 -top-5 bottom-0 -z-10 overflow-hidden rounded-[20px]" />
+                <div className="nav-bar relative mx-auto grid h-16 max-w-[85rem] grid-cols-[1fr_auto] items-center px-3 md:grid-cols-[1fr_auto_1fr] md:gap-x-10 md:px-6 xl:px-10">
+                    <a href={baseUrl} className="nav-brand group ml-2 flex h-11 items-center gap-2 justify-self-start">
+                        <img src={`${baseUrl}logo.svg`} alt="" width={32} height={32}
+                            className="size-7 sm:size-8 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-rotate-12" />
+                        <img src={wordmark} alt="C_L1gh7" width={110} height={29} className="h-auto w-24 sm:w-[110px]" />
                     </a>
-
-                    {/* Desktop nav */}
-                    <div className="hidden md:flex items-center gap-8 font-bold text-xs font-mono">
-                        {navLinks.map(({ label, path, color }) => (
-                            <a
-                                key={label}
-                                href={getHref(path)}
-                                className="transition-colors duration-200"
-                                style={{ ['--hover-color' as string]: color }}
-                                onMouseEnter={(e) => (e.currentTarget.style.color = color)}
-                                onMouseLeave={(e) => (e.currentTarget.style.color = '')}
-                            >
-                                {label}
-                            </a>
-                        ))}
+                    <div className="nav-links hidden md:flex items-center gap-6 lg:gap-8 font-bold text-xs font-mono">
+                        {links}
                     </div>
-
-                    <div className="flex items-center gap-3">
-                        <motion.div style={{ rotate }} className="hidden md:flex w-6 h-6 border-2 border-black rounded-full relative items-center justify-center">
-                            <div className="absolute w-full h-0.5 bg-black"></div>
-                            <div className="absolute w-full h-0.5 bg-black rotate-90"></div>
-                        </motion.div>
-
-                        {/* Hamburger button — mobile only */}
-                        <button
-                            className="md:hidden flex flex-col justify-center items-center w-10 h-10 gap-[5px] relative z-[110]"
-                            onClick={() => setIsOpen(!isOpen)}
-                            aria-label={isOpen ? 'Close menu' : 'Open menu'}
-                            aria-expanded={isOpen}
-                        >
-                            <motion.span
-                                className="block w-5 h-[2px] bg-black origin-center"
-                                animate={isOpen ? { rotate: 45, y: 3.5 } : { rotate: 0, y: 0 }}
-                                transition={{ duration: 0.25 }}
-                            />
-                            <motion.span
-                                className="block w-5 h-[2px] bg-black origin-center"
-                                animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
-                                transition={{ duration: 0.15 }}
-                            />
-                            <motion.span
-                                className="block w-5 h-[2px] bg-black origin-center"
-                                animate={isOpen ? { rotate: -45, y: -3.5 } : { rotate: 0, y: 0 }}
-                                transition={{ duration: 0.25 }}
-                            />
+                    <div className="flex h-12 items-center justify-end lg:relative">
+                        <SiteSearch closeMenu={() => setIsOpen(false)} />
+                        <button type="button" ref={toggle} className="menu-toggle md:hidden flex flex-col justify-center items-center size-10 gap-[5px]"
+                            onClick={() => setIsOpen(open => !open)}
+                            aria-label={isOpen ? '关闭菜单' : '打开菜单'}
+                            aria-controls="mobile-menu" aria-expanded={isOpen}>
+                            <span /><span /><span />
                         </button>
                     </div>
                 </div>
             </nav>
-
-            {/* Mobile menu overlay */}
-            <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        className="fixed inset-0 z-[99] bg-[#f0f0ed] flex flex-col items-center justify-center md:hidden"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.25 }}
-                    >
-                        <nav className="flex flex-col items-center gap-6">
-                            {navLinks.map(({ label, path, color }, i) => (
-                                <motion.a
-                                    key={label}
-                                    href={getHref(path)}
-                                    className="font-mono font-black text-2xl tracking-widest text-black relative group"
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -10 }}
-                                    transition={{ delay: i * 0.05, duration: 0.25 }}
-                                    onClick={() => setIsOpen(false)}
-                                    onMouseEnter={(e) => (e.currentTarget.style.color = color)}
-                                    onMouseLeave={(e) => (e.currentTarget.style.color = '')}
-                                    onTouchStart={(e) => (e.currentTarget.style.color = color)}
-                                >
-                                    {label}
-                                    <span
-                                        className="absolute -bottom-1 left-0 w-0 h-[2px] group-hover:w-full transition-all duration-300"
-                                        style={{ backgroundColor: color }}
-                                    />
-                                </motion.a>
-                            ))}
-                        </nav>
-
-                        {/* Decorative rotating disc at bottom */}
-                        <motion.div
-                            className="absolute bottom-12 w-10 h-10 border-2 border-black/20 rounded-full flex items-center justify-center"
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-                        >
-                            <div className="absolute w-full h-0.5 bg-black/20"></div>
-                            <div className="absolute w-full h-0.5 bg-black/20 rotate-90"></div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            <nav id="mobile-menu" aria-label="栏目" inert={!isOpen} data-glass-skip=""
+                className="fixed inset-0 z-[99] flex flex-col items-center overflow-y-auto bg-[#f0f0ed] py-20 md:hidden">
+                <div className="my-auto flex shrink-0 flex-col items-center gap-6 font-mono text-2xl font-black tracking-widest text-black">
+                    {links}
+                </div>
+                <div aria-hidden="true" className="menu-disc absolute bottom-12 flex size-10 items-center justify-center rounded-full border-2 border-black/20">
+                    <span className="absolute h-0.5 w-full bg-black/20" />
+                    <span className="absolute h-0.5 w-full rotate-90 bg-black/20" />
+                </div>
+            </nav>
         </>
     );
-};
-
-export default Navbar;
+}

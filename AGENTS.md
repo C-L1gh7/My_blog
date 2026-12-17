@@ -5,7 +5,7 @@
 ## 内容与页面
 
 - 站点语言为 `zh-CN`。编辑文章时保留作者的原意、语气和文件名。引用站内地址时使用 `import.meta.env.BASE_URL`，当前值为 `/`。
-- 内容集合使用 `src/content/config.ts` 中的 Zod 校验。列表页和首页复用 `src/utils/content.ts` 的时间排序与文章摘要映射。最近动态合并文章、项目和随手记，最多显示 6 条。
+- 内容集合使用 `src/content.config.ts` 中的 Zod 校验。列表页和首页复用 `src/utils/content.ts` 的时间排序与文章摘要映射。最近动态合并文章、项目和随手记，最多显示 6 条。
 - `BaseLayout.astro` 负责规范网址、分享信息、结构化数据和全局布局。新建页面时提醒用户提供 `description`。文章描述优先用 `excerpt`，缺省时用标题。课程笔记描述包含课程名和标题。
 - 导航顺序为 HOME、POSTS、PROJECTS、NOTES、STUDIES。关于页保留独立路由。桌面侧栏与移动端个人简介分别维护。
 - 沿用黑色边框、硬阴影、黄色强调色和轻微噪点的复古风格。优先复用 `Icons.tsx` 里的 SVG 图标。交互式 React 组件在 Astro 页面入口按需使用 `client:load`。

@@ -1,4 +1,9 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+// Match the previous collection loader's treatment of underscore-prefixed drafts.
+const pattern = ['**/*.{md,mdx}', '!**/_*/**/*.{md,mdx}', '!**/_*.{md,mdx}'];
 
 const dates = {
   date: z.string(),
@@ -6,7 +11,7 @@ const dates = {
 };
 
 const posts = defineCollection({
-  type: 'content',
+  loader: glob({ base: './src/content/posts', pattern }),
   schema: z.object({
     title: z.string(),
     ...dates,
@@ -17,7 +22,7 @@ const posts = defineCollection({
 });
 
 const notes = defineCollection({
-  type: 'content',
+  loader: glob({ base: './src/content/notes', pattern }),
   schema: z.object({
     title: z.string(),
     ...dates,
@@ -27,7 +32,7 @@ const notes = defineCollection({
 });
 
 const studies = defineCollection({
-  type: 'content',
+  loader: glob({ base: './src/content/studies', pattern }),
   schema: z.object({
     title: z.string(),
     course: z.string(),
@@ -37,7 +42,7 @@ const studies = defineCollection({
 });
 
 const projects = defineCollection({
-  type: 'content',
+  loader: glob({ base: './src/content/projects', pattern }),
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),

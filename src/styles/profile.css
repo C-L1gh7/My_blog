@@ -1,0 +1,50 @@
+/* Keep the end of the timeline reachable on short laptop screens. */
+@media (min-height: 56rem) {
+    .profile-card { position: sticky; top: 6rem; }
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    inset: 8px auto 8px 7px;
+    width: 2px;
+    background: #e5e7eb;
+}
+
+.timeline-row {
+    position: relative;
+    padding-left: 28px;
+    color: #374151;
+}
+
+.timeline-row::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--node);
+}
+
+.timeline-row:is(:hover, :focus-visible)::before {
+    width: 2px;
+    left: 7px;
+    height: 100%;
+    border-radius: 1px;
+}
+
+.timeline-row:is(:hover, :focus-visible) > div {
+    background: var(--highlight);
+    color: black;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .timeline-row::before {
+        transition: width 200ms, height 220ms, left 200ms, border-radius 200ms;
+    }
+
+    .timeline-row > div { transition: background-color 200ms, color 200ms; }
+}

@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Navbar from '../../components/Navbar';
 import { getCollection } from 'astro:content';
 import { latestModification } from '../../utils/modified';
 import { newestFirst } from '../../utils/content';
@@ -24,8 +23,6 @@ const baseUrl = import.meta.env.BASE_URL;
     dateModified={latestModification(sortedStudies)}
     description="袁焕予(C_L1gh7) 的全部学习笔记归档"
 >
-    <Navbar client:load />
-
     <div class="content-container pt-28 pb-20">
       <div class="flex items-end justify-between border-b-2 border-black pb-4 mb-8 md:mb-12">
             <h1 class="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight">Studies</h1>
@@ -44,7 +41,7 @@ const baseUrl = import.meta.env.BASE_URL;
                     <ul class="space-y-4">
                         {courseStudies.map((study) => (
                             <li class="border-b border-dashed border-gray-300 last:border-0 pb-3 last:pb-0">
-                                <a href={`${baseUrl}studies/${study.slug}/`} class="group flex items-start justify-between gap-4 hover:bg-gray-50 transition-colors p-2 -mx-2 rounded">
+                                <a href={`${baseUrl}studies/${study.id}/`} class="group flex items-start justify-between gap-4 hover:bg-gray-50 transition-colors p-2 -mx-2 rounded">
                                     <div>
                                         <h3 class="font-bold font-mono group-hover:text-red-600 group-hover:underline decoration-2 underline-offset-4 transition-colors">
                                             {study.data.title}

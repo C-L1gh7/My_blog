@@ -1,0 +1,105 @@
+/* The trigger rides the left edge of the same pill in both directions. */
+.site-search {
+    --expanded-width: min(24rem, calc(100% - 4.125rem));
+    position: absolute;
+    right: 3.375rem;
+    top: calc(50% - 1.5rem);
+    width: 3rem;
+    height: 3rem;
+    z-index: 1;
+    transition: width 280ms cubic-bezier(.22, .8, .25, 1);
+}
+
+.site-search::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 45%);
+    box-shadow: inset 0 0 0 1px rgb(26 26 26 / 5%);
+    transition: inset 180ms, background-color 180ms, box-shadow 180ms;
+}
+
+.site-search[data-open] {
+    width: var(--expanded-width);
+}
+
+.site-search[data-open]::before {
+    inset: 0;
+}
+
+/* Hand the expanding button off to GlassSearch before the droplets separate. */
+.site-search:where([data-open]:has([data-glass-host]))::before {
+    opacity: 0;
+    transition: inset 180ms, opacity 120ms 110ms;
+}
+
+.search-trigger {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 2;
+    transition: color 180ms;
+}
+
+.search-trigger svg {
+    transition: scale 180ms;
+}
+
+@media (hover: hover) {
+    .site-search:not([data-open]):hover::before {
+        background: rgb(255 255 255 / 85%);
+        box-shadow: 0 2px 8px rgb(26 26 26 / 9%);
+    }
+    .search-trigger:hover { color: #c71f2d; }
+    .search-trigger:hover svg { scale: 1.15; }
+}
+
+.search-trigger:active svg { scale: .95; }
+
+.search-panel {
+    position: absolute;
+    inset: 0;
+    animation: reveal-search 120ms 110ms ease-out both;
+}
+
+/* GlassSearch reserves this slot for its own lens. Keep the moving button here. */
+.search-panel [data-glass-host] > div > div > svg:first-child {
+    visibility: hidden;
+}
+
+@keyframes reveal-search {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Use the free right column on desktop. Reserve the hamburger space on mobile. */
+@media (min-width: 48rem) {
+    .site-search { right: 1.5rem; --expanded-width: 24rem; }
+}
+@media (min-width: 64rem) {
+    .site-search { right: 0; --expanded-width: min(100%, 24rem); }
+}
+
+.nav-brand, .nav-links {
+    transition: opacity 120ms 120ms, visibility 0s 120ms;
+}
+@media (max-width: 38rem) {
+    .nav-bar:has(.site-search[data-open]) .nav-brand {
+        opacity: 0;
+        visibility: hidden;
+        transition-delay: 0s;
+    }
+}
+@media (min-width: 48rem) and (width < 64rem) {
+    .nav-bar:has(.site-search[data-open]) .nav-links {
+        opacity: 0;
+        visibility: hidden;
+        transition-delay: 0s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-search, .site-search::before, .search-trigger, .search-trigger svg,
+    .nav-brand, .nav-links { transition: none; }
+    .search-panel { animation: none; }
+}

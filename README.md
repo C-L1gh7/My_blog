@@ -1,10 +1,10 @@
 # C_L1gh7 的个人博客
 
-[www.cl1gh7.top](https://www.cl1gh7.top/) 是一个用 Astro 5、React 18 和 Tailwind CSS 3 构建的中文静态博客。Markdown 文件保存在 GitHub 仓库里，Cloudflare Pages 负责构建和发布网站。
+[www.cl1gh7.top](https://www.cl1gh7.top/) 是一个用 Astro 7、React 19 和 Tailwind CSS 4 构建的中文静态博客。Markdown 文件保存在 GitHub 仓库里，Cloudflare Pages 负责构建和发布网站。
 
 ## 在电脑上预览
 
-在项目根目录打开终端。首次使用或 `package-lock.json` 有变化时运行 `npm ci`，然后运行 `npm run dev`。浏览器打开终端提示的地址，默认是 [localhost:4321](http://localhost:4321/)。保存文章后即可预览，按 `Ctrl+C` 停止服务。
+本地和 Cloudflare Pages 使用 `.node-version` 指定的 Node.js 24.18.0。在项目根目录打开终端。首次使用或 `package-lock.json` 有变化时运行 `npm ci`，然后运行 `npm run dev`。浏览器打开终端提示的地址，默认是 [localhost:4321](http://localhost:4321/)。保存文章后即可预览，按 `Ctrl+C` 停止服务。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -82,7 +82,8 @@ status: in-progress
 | 首页、手机端个人信息 | `src/pages/index.astro` |
 | 桌面端资料和最近动态 | `src/components/ProfileCard.tsx` |
 | 导航栏 | `src/components/Navbar.tsx` |
-| 文章卡片、搜索和分类 | `src/components/PostCard.tsx`、`PostList.tsx`、`PostHub.tsx` |
+| 站内搜索与静态索引 | `src/components/SiteSearch.tsx`、`src/pages/search.json.ts` |
+| 文章卡片、分类、排序和随机推荐 | `src/components/PostCard.tsx`、`PostList.tsx`、`PostHub.tsx` |
 | 首页和项目页的项目卡片 | `src/components/ProjectCard.astro`，首页使用 `compact`，项目页的倾斜交互在 `src/pages/projects.astro` |
 | 文章和课程笔记的通用版式 | `src/layouts/ArticleLayout.astro`、`src/styles/article.css` |
 | 文章图片预览、缩放和拖动 | `src/components/ImageLightbox.astro` |
@@ -90,7 +91,7 @@ status: in-progress
 | 关于页 | `src/pages/about.astro`，可通过 `/about/` 直接访问 |
 | 网站标志 | 修改 `src/assets/logo.svg` 一处，构建时生成 `/favicon.svg` 和 `/logo.svg` |
 | 全局布局、分享信息、样式 | `src/layouts/BaseLayout.astro`、`src/styles/global.css`、`tailwind.config.mjs` |
-| 内容字段、排序和摘要 | `src/content/config.ts`、`src/utils/content.ts` |
+| 内容字段、排序和摘要 | `src/content.config.ts`、`src/utils/content.ts` |
 | 站点地址、站点地图和 Markdown 插件 | `astro.config.mjs` |
 
 ## 发布到 Cloudflare Pages

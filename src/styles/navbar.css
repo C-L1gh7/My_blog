@@ -1,0 +1,80 @@
+.nav-links a {
+    line-height: 2.75rem;
+    transition: color 160ms;
+}
+
+.nav-links a:is(:hover, :focus-visible) { color: var(--ink); }
+
+.menu-toggle span {
+    width: 20px;
+    height: 2px;
+    background: currentColor;
+    transition: transform 250ms ease, opacity 150ms;
+}
+
+.menu-toggle[aria-expanded=true] span:first-child { transform: translateY(7px) rotate(45deg); }
+.menu-toggle[aria-expanded=true] span:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded=true] span:last-child { transform: translateY(-7px) rotate(-45deg); }
+
+#mobile-menu {
+    overscroll-behavior: contain;
+    transition: opacity 250ms, visibility 250ms;
+}
+
+#mobile-menu[inert] {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#mobile-menu a {
+    position: relative;
+}
+
+#mobile-menu a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -4px;
+    height: 2px;
+    background: currentColor;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 300ms;
+}
+
+#mobile-menu a:is(:hover, :active, :focus-visible) { color: var(--ink); }
+#mobile-menu a:is(:hover, :active, :focus-visible)::after { transform: scaleX(1); }
+
+#mobile-menu[inert] a {
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: transform 250ms ease-out, opacity 250ms ease-out;
+    transition-delay: calc(var(--order) * 50ms);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #mobile-menu:not([inert]) a {
+        animation: menu-enter 250ms ease-out calc(var(--order) * 50ms) backwards;
+    }
+
+    #mobile-menu:not([inert]) .menu-disc { animation: menu-spin 8s linear infinite; }
+}
+
+@keyframes menu-enter {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes menu-spin { to { transform: rotate(1turn); } }
+
+@media (max-height: 30rem) {
+    .menu-disc { display: none; }
+    #mobile-menu { padding-bottom: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-links a, .menu-toggle span,
+    #mobile-menu, #mobile-menu a, #mobile-menu a::after, #mobile-menu[inert] a {
+        transition: none;
+    }
+}
