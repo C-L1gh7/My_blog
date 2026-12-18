@@ -1,120 +1,97 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
+import { normalizeDate } from '../utils/content';
 
 interface Props {
     entry: CollectionEntry<'projects'>;
     compact?: boolean;
+    drawing?: string;
 }
 
-const { entry, compact = false } = Astro.props;
+const { entry, compact = false, drawing } = Astro.props;
 const project = entry.data;
 const { Content } = await render(entry);
-const buttonClass = [
-    'flex items-center gap-1.5 border border-black font-mono font-bold uppercase hover:bg-black hover:text-white',
-    compact ? 'px-3 py-1 text-[10px] transition-colors' : 'px-4 py-2 text-xs active:scale-95 transition-all',
-].join(' ');
-const iconClass = compact ? 'w-3 h-3' : 'w-3.5 h-3.5';
+const date = normalizeDate(project.date);
+const id = `project-${entry.id}`;
+const image = project.image || drawing;
+// Older project titles use “event (award)-title”. Keep the complete title on the homepage.
+const parts = compact ? null : project.title.match(/^(.+?[（(].+?[）)])\s*-\s*(.+)$/u);
+const title = parts?.[2] ?? project.title;
+const Heading = compact ? 'h3' : 'h2';
+const buttonClass = compact
+    ? 'flex items-center gap-1.5 border border-black font-mono font-bold uppercase hover:bg-black hover:text-white px-3 py-1 text-[10px] transition-colors'
+    : 'project-link';
+const iconClass = compact ? 'w-3 h-3' : 'size-4';
 ---
 
 <article
-    id={compact ? undefined : `project-${entry.id}`}
+    id={compact ? undefined : id}
     tabindex={compact ? undefined : -1}
-    class:list={['bg-white border border-black/10 flex flex-col sm:flex-row overflow-hidden', { 'project-card': !compact }]}
+    class={compact ? 'bg-white border border-black/10 flex flex-col sm:flex-row overflow-hidden' : 'project-record'}
     data-project-card={compact ? undefined : ''}
 >
-    {project.image && (
+    {image && (compact ? (
         <div class="sm:w-52 h-40 sm:h-auto bg-gray-200 shrink-0 border-b sm:border-b-0 sm:border-r border-black/10 overflow-hidden">
-            <img src={project.image} alt={project.title} class="w-full h-full object-cover" />
+            <img src={image} alt={project.title} class="w-full h-full object-cover" />
         </div>
-    )}
-    <div class:list={['flex flex-col grow', project.image ? 'px-4 sm:px-5 pb-5 pt-4 sm:pt-5' : 'p-5']}>
-        <div class="flex items-center gap-3 font-mono text-[10px] font-bold text-gray-400 mb-2">
-            <span class="text-black">{project.date}</span>
-            <span class="w-1 h-1 bg-gray-300 rounded-full" />
-            <span class="uppercase tracking-wider text-red-600">PROJECT</span>
-        </div>
-        <h3 class:list={['font-bold mb-3 leading-tight', compact ? 'text-xl' : 'text-lg sm:text-xl']}>{project.title}</h3>
-        <div class="project-content prose prose-sm prose-p:my-1 prose-li:my-0.5 prose-ul:my-1 max-w-none text-gray-600 mb-4">
-            <Content />
-        </div>
-        <div class="flex flex-wrap items-center gap-2 mb-4">
-            <span class="font-mono text-[10px] font-bold text-gray-400 uppercase tracking-wider shrink-0">TECH:</span>
-            {project.technologies.map(tech => (
-                <span class="font-mono text-[10px] font-bold text-gray-500 hover:text-black transition-colors">
-                    #{tech}
-                </span>
-            ))}
-        </div>
-        {(project.codeUrl || project.docsUrl || project.videoUrl) && (
-            <div class:list={['mt-auto flex items-center gap-2 pt-3 border-t border-black/10', { 'flex-wrap': !compact }]}>
-                {project.codeUrl && (
-                    <a href={project.codeUrl} target="_blank" rel="noopener noreferrer" class={buttonClass}>
-                        <svg class={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
-                        </svg> Code
-                    </a>
-                )}
-                {project.docsUrl && (
-                    <a href={project.docsUrl} target="_blank" rel="noopener noreferrer" class={buttonClass}>
-                        <svg class={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>
-                        </svg> Docs
-                    </a>
-                )}
-                {project.videoUrl && (
-                    <a href={project.videoUrl} target="_blank" rel="noopener noreferrer" class={buttonClass}>
-                        <svg class={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polygon points="5 3 19 12 5 21 5 3"/>
-                        </svg> Video
-                    </a>
-                )}
+    ) : (
+        <button class="project-plate" type="button" aria-haspopup="dialog" aria-label={`放大查看「${title}」插图`}>
+            <img src={image} alt={title} />
+        </button>
+    ))}
+    <div class={compact ? `flex flex-col grow ${project.image ? 'px-4 sm:px-5 pb-5 pt-4 sm:pt-5' : 'p-5'}` : 'project-detail'}>
+        {compact ? (
+            <div class="flex items-center gap-3 font-mono text-[10px] font-bold text-gray-400 mb-2">
+                <span class="text-black">{project.date}</span>
+                <span class="w-1 h-1 bg-gray-300 rounded-full" />
+                <span class="uppercase tracking-wider text-red-600">PROJECT</span>
+            </div>
+        ) : (
+            <div class="project-meta">
+                <a href={`#${id}`} aria-label={`${date}，定位到${project.title}`}><time datetime={date}>{date}</time></a>
+                {parts && <span>{parts[1]}</span>}
             </div>
         )}
+        <Heading class={compact ? 'font-bold mb-3 leading-tight text-xl' : 'project-title'}>{title}</Heading>
+        <div class:list={['project-content prose prose-sm max-w-none', {
+            'prose-p:my-1 prose-li:my-0.5 prose-ul:my-1 text-gray-600 mb-4': compact,
+        }]}>
+            <Content />
+        </div>
+        <div class={compact ? 'contents' : 'project-footer'}>
+            <div class={compact ? 'flex flex-wrap items-center gap-2 mb-4' : 'project-tech'}>
+                {compact && <span class="font-mono text-[10px] font-bold text-gray-400 uppercase tracking-wider shrink-0">TECH:</span>}
+                {project.technologies.map(tech => (
+                    <span class={compact ? 'font-mono text-[10px] font-bold text-gray-500 hover:text-black transition-colors' : undefined}>
+                        {compact && '#'}{tech}
+                    </span>
+                ))}
+            </div>
+            {(project.codeUrl || project.docsUrl || project.videoUrl) && (
+                <div class={compact ? 'mt-auto flex items-center gap-2 pt-3 border-t border-black/10' : 'project-links'}>
+                    {project.codeUrl && (
+                        <a href={project.codeUrl} target="_blank" rel="noopener noreferrer" class={buttonClass}>
+                            <svg class={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                            </svg> Code
+                        </a>
+                    )}
+                    {project.docsUrl && (
+                        <a href={project.docsUrl} target="_blank" rel="noopener noreferrer" class={buttonClass}>
+                            <svg class={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>
+                            </svg> Docs
+                        </a>
+                    )}
+                    {project.videoUrl && (
+                        <a href={project.videoUrl} target="_blank" rel="noopener noreferrer" class={buttonClass}>
+                            <svg class={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg> Video
+                        </a>
+                    )}
+                </div>
+            )}
+        </div>
     </div>
 </article>
-
-<style>
-    .project-card {
-        scroll-margin-top: 5.5rem;
-        --project-rx: 0deg;
-        --project-ry: 0deg;
-        position: relative;
-        transform: perspective(1200px) rotateX(var(--project-rx)) rotateY(var(--project-ry));
-        transform-style: preserve-3d;
-        transition: transform 180ms ease-out, border-color 200ms ease;
-    }
-
-    .project-card::before {
-        position: absolute;
-        z-index: 2;
-        top: -1px;
-        right: -1px;
-        width: 5.5rem;
-        height: 0.3rem;
-        background: #dc2626;
-        content: '';
-        transform-origin: right center;
-        transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .project-card:hover,
-    .project-card:focus-within {
-        border-color: rgb(26 26 26 / 0.24);
-    }
-
-    .project-card:target {
-        border-color: #c71f2d;
-    }
-
-    .project-card:hover::before,
-    .project-card:focus-within::before {
-        transform: scaleX(1.08);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .project-card,
-        .project-card::before {
-            transition: none;
-        }
-    }
-</style>

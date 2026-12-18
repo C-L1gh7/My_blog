@@ -73,6 +73,8 @@ status: in-progress
 ### 项目、图片和附件
 
 - 项目介绍写在 Markdown 正文中。技术列表写作 `technologies: ["Python", "NumPy"]`。填写代码、文档或视频地址后，卡片会显示对应按钮。
+- 项目页会把形如 `赛事（奖项）-项目名` 的标题拆成日期旁的赛事标注和下方的项目名。首页和搜索保留完整标题。
+- 项目页优先显示 `image`。没有封面时，可以在 `src/assets/projects/` 放与项目 Markdown 同名的 SVG 原理示意图，保留相同的子目录。两者都没有时正文占满可用栏宽。示意图仅用于项目页，点按可放大。
 - 博客图片主要托管在 Cloudflare R2。封面可以写作 `image: 'https://img.cl1gh7.top/PicGo/文件名.jpg'`，正文用 `![图片说明](图片地址)`。
 - 本地 PDF 放在 `public/docs/`，例如 `docsUrl: '/docs/尖端放电教学微视频.pdf'`。其他本地资源也通过 `public/` 下的相对路径从网站根目录访问。
 - 数学公式使用 `$...$` 或 `$$...$$`，构建时由 `remark-math` 和 `rehype-katex` 处理。
@@ -117,7 +119,9 @@ status: in-progress
 | 首页与归档共用的封面胶片效果 | `src/styles/post-card.css` 中的 `.post-link` 和 `.post-cover` |
 | 文章归档、分类、排序和随机推荐 | `src/pages/posts/index.astro`、`src/components/PostHub.tsx`、`src/styles/post-archive.css` |
 | 文章归档与详情共用的标题换行规则 | `src/styles/post-title.css`，按可用宽度排版，不给单篇文章指定换行点 |
-| 首页和项目页的项目卡片 | `src/components/ProjectCard.astro`，首页使用 `compact`，项目页的倾斜交互在 `src/pages/projects.astro` |
+| 文章归档和项目页的共用页眉 | `src/styles/archive-heading.css` |
+| 首页和项目页的项目卡片 | `src/components/ProjectCard.astro`，首页使用 `compact` |
+| 项目页排版、插图倾斜和放大 | `src/pages/projects.astro`、`src/styles/projects.css` |
 | 文章和课程笔记的通用版式 | `src/layouts/ArticleLayout.astro`、`src/styles/article.css` |
 | 文章图片预览、缩放和拖动 | `src/components/ImageLightbox.astro` |
 | 随手记收据 | `src/components/NoteCard.astro` |

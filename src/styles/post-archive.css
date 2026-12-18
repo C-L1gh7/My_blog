@@ -1,6 +1,7 @@
 /* Share the original .post-link / .post-cover film treatment with the homepage. */
 @import './post-card.css';
 @import './post-title.css';
+@import './archive-heading.css';
 
 body:has(.post-archive) {
     background-color: #f8f8f5;
@@ -13,7 +14,6 @@ body:has(.post-archive) {
     --archive-accent: #a34126;
 }
 
-.archive-header,
 .archive-toolbar,
 .archive-actions,
 .archive-actions button {
@@ -22,44 +22,10 @@ body:has(.post-archive) {
     justify-content: space-between;
 }
 
-.archive-header {
-    margin-bottom: 1.875rem;
-}
-
-.archive-header h1 {
-    display: flex;
-    align-items: center;
-    gap: .43em;
-    font-size: 2.625rem;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -.055em;
-}
-
-/* Three bands from the record logo, spaced like the marks on a printed index. */
-.archive-header h1::before {
-    content: '';
-    width: .72em;
-    height: .57em;
-    margin: .07em 0 0 .12em;
-    transform: skewX(-23deg);
-    background: linear-gradient(
-        #f7c039 0 28%, transparent 28% 36%,
-        #f07c28 36% 64%, transparent 64% 72%, #dc4128 72%
-    );
-}
-
-.archive-summary,
 .archive-actions,
 .archive-meta time {
     font: 400 .75rem/1.6 var(--font-mono);
     color: #606561;
-}
-
-.archive-years::before {
-    content: '/';
-    margin-inline: .85rem;
-    color: #b3b5ae;
 }
 
 .archive-toolbar {
@@ -177,8 +143,6 @@ body:has(.post-archive) {
 
 @media (width < 40rem) {
     .content-container.post-archive { padding-block: 6.25rem 2rem; }
-    .archive-header { margin-bottom: 1.5rem; }
-    .archive-header h1 { font-size: 2rem; }
     .archive-toolbar { padding-bottom: .5rem; }
     .archive-toolbar > div { width: 100%; }
     .archive-tabs { display: flex; }
@@ -208,10 +172,4 @@ body:has(.post-archive) {
     .archive-copy p { grid-column: 1 / -1; margin-top: 0; text-wrap: pretty; }
     .archive-cover { grid-area: 1 / 2 / 3; width: clamp(5rem, 24vw, 6.5rem); aspect-ratio: 4 / 3; }
     .archive-arrow { grid-area: 2 / 2; margin: .25rem 0 0; }
-}
-
-@media (width < 30rem) {
-    .archive-summary { text-align: right; font-size: .6875rem; }
-    .archive-years { display: block; }
-    .archive-years::before { content: none; }
 }

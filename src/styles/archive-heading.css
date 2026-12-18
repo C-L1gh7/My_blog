@@ -1,0 +1,51 @@
+.archive-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.875rem;
+}
+
+.archive-header h1 {
+    display: flex;
+    align-items: center;
+    gap: .43em;
+    font-size: 2.625rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.055em;
+}
+
+/* Three bands from the record logo, spaced like the marks on a printed index. */
+.archive-header h1::before {
+    content: '';
+    width: .72em;
+    height: .57em;
+    margin: .07em 0 0 .12em;
+    transform: skewX(-23deg);
+    background: linear-gradient(
+        #f7c039 0 28%, transparent 28% 36%,
+        #f07c28 36% 64%, transparent 64% 72%, #dc4128 72%
+    );
+}
+
+.archive-summary {
+    font: 400 .75rem/1.6 var(--font-mono);
+    color: #606561;
+}
+
+.archive-years::before {
+    content: '/';
+    margin-inline: .85rem;
+    color: #b3b5ae;
+}
+
+@media (width < 40rem) {
+    .archive-header { margin-bottom: 1.5rem; }
+    .archive-header h1 { font-size: 2rem; }
+}
+
+@media (width < 30rem) {
+    .archive-summary { text-align: right; font-size: .6875rem; }
+    .archive-years { display: block; }
+    .archive-years::before { content: none; }
+}
