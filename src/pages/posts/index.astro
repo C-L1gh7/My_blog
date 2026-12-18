@@ -4,6 +4,7 @@ import PostHub from '../../components/PostHub';
 import { getCollection } from 'astro:content';
 import { latestModification } from '../../utils/modified';
 import { newestFirst, toPostSummary } from '../../utils/content';
+import '../../styles/post-archive.css';
 
 const sortedPosts = (await getCollection('posts')).sort(newestFirst);
 const posts = sortedPosts.map(toPostSummary);
@@ -15,9 +16,7 @@ const title = "Post Archive";
     dateModified={latestModification(sortedPosts)}
     description="袁焕予(C_L1gh7) 的全部文章"
 >
-    <div class="content-container pt-28 pb-20">
-      <h1 class="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight mb-6 md:mb-8 border-b-2 border-black pb-4">Archive</h1>
-      
-      <PostHub client:load initialPosts={posts} />
-    </div>
+    <main class="content-container post-archive">
+        <PostHub client:load initialPosts={posts} />
+    </main>
 </BaseLayout>

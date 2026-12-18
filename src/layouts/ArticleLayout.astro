@@ -2,45 +2,65 @@
 import type { ComponentProps } from 'astro/types';
 import BaseLayout from './BaseLayout.astro';
 import Signature from '../components/Signature.astro';
-import '../styles/article.css';
+import { IconArrowRight } from '../components/Icons';
 
 type Props = ComponentProps<typeof BaseLayout> & {
     backTo: 'posts' | 'studies';
     meta: [string, string];
     cover?: string;
     showSignature?: boolean;
+    repeatsTitle?: boolean;
 };
 
-const { title, backTo, meta, cover, showSignature, ...seo } = Astro.props;
+const { title, backTo, meta, cover, showSignature, repeatsTitle, ...seo } = Astro.props;
+const backURL = `${import.meta.env.BASE_URL}${backTo}/`;
 ---
 
 <BaseLayout title={`${title} — C_L1gh7`} {...seo}>
-    <div class="content-container pt-28 pb-20">
-        <a href={`${import.meta.env.BASE_URL}${backTo}/`} id="go-back" class="inline-block mb-8 font-mono text-xs font-bold hover:text-red-600 transition-colors">
-            &larr; GO BACK
-        </a>
-        <div class="bg-white md:border-2 md:border-black p-4 sm:p-6 md:p-12 md:shadow-[8px_8px_0px_#ccc]">
-            <article class="prose prose-sm sm:prose-base md:prose-lg max-w-none mx-auto">
-                <header class="mb-8 md:mb-12 border-b-2 border-black pb-6 md:pb-8">
-                    <div class="flex items-center gap-3 font-mono text-xs font-bold text-gray-500 mb-4">
-                        <span class="text-black">{meta[0]}</span>
-                        <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
-                        <span class="uppercase tracking-wider text-red-600">{meta[1]}</span>
-                    </div>
-                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold uppercase tracking-tight mb-6 leading-tight">{title}</h1>
-                    {cover && (
-                        <div class="w-full bg-gray-100 mt-6 md:mt-8 border-2 border-black overflow-hidden relative flex justify-center items-center">
-                            <img src={cover} alt={title} class="max-w-full h-auto max-h-[600px] object-contain" />
+    {backTo === 'posts' ? (
+        <main class="post-reader">
+            <article class="prose">
+                <header class="post-heading not-prose">
+                    <div class="post-byline">
+                        <a href={backURL} id="go-back" aria-label="GO BACK，返回上一页">
+                            <IconArrowRight className="size-4 rotate-180" /> GO BACK
+                        </a>
+                        <div class="post-meta">
+                            <time datetime={meta[0]}>{meta[0]}</time>
+                            <span>{meta[1]}</span>
                         </div>
-                    )}
+                    </div>
+                    <h1>{title}</h1>
+                    {cover && <img class="post-lead-image" src={cover} alt={title} />}
                 </header>
-                <div class:list={['font-sans leading-relaxed text-base md:text-lg text-gray-800', { 'post-body': backTo === 'posts' }]}>
+                <div class:list={['post-body', { 'post-essay': showSignature, 'repeats-title': repeatsTitle }]}>
                     <slot />
                 </div>
             </article>
             {showSignature && <footer class="mt-8"><Signature /></footer>}
+        </main>
+    ) : (
+        <div class="content-container pt-28 pb-20">
+            <a href={backURL} id="go-back" class="inline-block mb-8 font-mono text-xs font-bold hover:text-red-600 transition-colors">
+                &larr; GO BACK
+            </a>
+            <div class="bg-white md:border-2 md:border-black p-4 sm:p-6 md:p-12 md:shadow-[8px_8px_0px_#ccc]">
+                <article class="prose prose-sm sm:prose-base md:prose-lg max-w-none mx-auto">
+                    <header class="mb-8 md:mb-12 border-b-2 border-black pb-6 md:pb-8">
+                        <div class="flex items-center gap-3 font-mono text-xs font-bold text-gray-500 mb-4">
+                            <span class="text-black">{meta[0]}</span>
+                            <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                            <span class="uppercase tracking-wider text-red-600">{meta[1]}</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold uppercase tracking-tight mb-6 leading-tight">{title}</h1>
+                    </header>
+                    <div class="font-sans leading-relaxed text-base md:text-lg text-gray-800">
+                        <slot />
+                    </div>
+                </article>
+            </div>
         </div>
-    </div>
+    )}
 </BaseLayout>
 
 <script>

@@ -1,0 +1,16 @@
+/* The archive and article share line breaking, but keep their own type sizes and widths. */
+.archive-copy h2,
+.post-heading h1 {
+    text-autospace: normal;
+    line-break: strict;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+}
+
+/* Prefer punctuation on wide lines. Narrow screens need the normal CJK break opportunities. */
+@media (width >= 40rem) {
+    .archive-copy h2,
+    .post-heading h1 {
+        word-break: keep-all;
+    }
+}

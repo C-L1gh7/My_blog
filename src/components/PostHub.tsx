@@ -1,14 +1,45 @@
 import React, { useMemo, useState, useRef, useLayoutEffect } from 'react';
-import PostList from './PostList';
+import { normalizeDate } from '../utils/content';
 import type { PostProps } from './PostCard';
-import { IconFilter, IconSort, IconShuffle } from './Icons';
+import { IconArrowRight, IconSort, IconShuffle } from './Icons';
 import { GlassTabs } from './liquid-glass/glass-tabs';
 
 interface PostHubProps {
     initialPosts: PostProps[];
 }
 
-const actionButton = 'flex flex-1 items-center justify-center gap-2 px-4 py-2.5 sm:py-2 border border-black hover:bg-black hover:text-white active:scale-95 transition-colors font-mono text-xs font-bold uppercase md:flex-none';
+function yearRange(posts: PostProps[]) {
+    const years = posts.map(post => post.date.trim().slice(0, 4)).sort();
+    if (years.length === 0) return '';
+    const first = years[0];
+    const last = years[years.length - 1];
+    return first === last ? first : `${first} – ${last}`;
+}
+
+function ArchiveEntry({ post }: { post: PostProps }) {
+    const date = normalizeDate(post.date);
+    return (
+        <li>
+            <a className="post-link archive-entry" href={`${import.meta.env.BASE_URL}posts/${post.slug}/`}>
+                <div className="archive-meta">
+                    <time dateTime={date}>{date}</time>
+                    <span>{post.tag || 'GENERAL'}</span>
+                </div>
+                <div className="archive-copy">
+                    <h2>{post.title}</h2>
+                    {post.excerpt && <p>{post.excerpt}</p>}
+                </div>
+                {post.image ? (
+                    <div className="post-cover relative archive-cover">
+                        <img src={post.image} alt="" width="146" height="88" loading="lazy" />
+                    </div>
+                ) : (
+                    <IconArrowRight className="archive-arrow" />
+                )}
+            </a>
+        </li>
+    );
+}
 
 const PostHub: React.FC<PostHubProps> = ({ initialPosts }) => {
     const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -27,7 +58,8 @@ const PostHub: React.FC<PostHubProps> = ({ initialPosts }) => {
         return sortOrder === 'newest' ? posts : posts.reverse();
     }, [initialPosts, selectedTag, sortOrder, randomPosts]);
 
-    const results = useRef<HTMLDivElement>(null);
+    const years = yearRange(filteredPosts);
+    const results = useRef<HTMLUListElement>(null);
     const previousPosts = useRef(filteredPosts);
     useLayoutEffect(() => {
         if (previousPosts.current === filteredPosts) return;
@@ -53,62 +85,60 @@ const PostHub: React.FC<PostHubProps> = ({ initialPosts }) => {
     };
 
     return (
-        <div className="space-y-6 sm:space-y-8">
-            <div className="flex flex-col gap-3 border-2 border-black bg-white p-3 shadow-[4px_4px_0px_#ccc] sm:p-4 md:flex-row md:items-center md:justify-between">
-                <div className="flex min-w-0 items-center gap-3">
-                    <span className="hidden shrink-0 items-center gap-1 font-mono text-xs font-bold text-gray-500 sm:flex">
-                        <IconFilter className="size-3" /> FILTERS
+        <>
+            <header className="archive-header">
+                <h1>Archive</h1>
+                <p className="archive-summary" role="status" aria-atomic="true">
+                    <span>
+                        {randomPosts ? '随机推荐 ' : ''}
+                        {selectedTag && <span className="sr-only">{selectedTag}，</span>}
+                        {filteredPosts.length} 篇文章
                     </span>
-                    <div onClickCapture={event => {
-                        // The radio group only reports changes. Keep the archive's repeat-click shortcuts.
-                        if (!(event.target instanceof Element) || !event.target.closest('[role="radio"][aria-checked="true"]')) return;
-                        event.stopPropagation();
-                        if (selectedTag) setSelectedTag(null);
-                        else setSortOrder('newest');
-                    }}>
-                        <GlassTabs
-                            aria-label="按文章分类筛选"
-                            options={categories}
-                            value={randomPosts ? null : (selectedTag ?? '')}
-                            onValueChange={selectCategory}
-                            className="max-sm:[&_[role=radio]]:px-2! max-sm:[&_[role=radio]]:text-xs!"
-                        />
-                    </div>
+                    {years && <span className="archive-years"> {years}</span>}
+                </p>
+            </header>
+
+            <div className="archive-toolbar">
+                <div onClickCapture={event => {
+                    // The radio group only reports changes. Keep the archive's repeat-click shortcuts.
+                    if (!(event.target instanceof Element) || !event.target.closest('[role="radio"][aria-checked="true"]')) return;
+                    event.stopPropagation();
+                    if (selectedTag) setSelectedTag(null);
+                    else setSortOrder('newest');
+                }}>
+                    <GlassTabs
+                        aria-label="按文章分类筛选"
+                        options={categories}
+                        value={randomPosts ? null : (selectedTag ?? '')}
+                        onValueChange={selectCategory}
+                        className="archive-tabs"
+                    />
                 </div>
 
-                <div className="flex shrink-0 gap-2 sm:gap-3">
+                <div className="archive-actions">
                     <button
+                        type="button"
                         onClick={() => {
                             setSortOrder(prev => prev === 'newest' ? 'oldest' : 'newest');
                             setRandomPosts(null);
                         }}
-                        className={actionButton}
+                        aria-label={sortOrder === 'newest' ? 'Newest，切换为最早发布优先' : 'Oldest，切换为最新发布优先'}
                     >
                         <IconSort className="size-4" />
                         {sortOrder === 'newest' ? 'Newest' : 'Oldest'}
                     </button>
-                    <button onClick={handleRandomPick} className={actionButton}>
+                    <button type="button" onClick={handleRandomPick} aria-label="Surprise Me，随机推荐文章">
                         <IconShuffle className="size-4" />
-                        <span className="hidden sm:inline">Surprise Me</span>
-                        <span className="sm:hidden">Random</span>
+                        Surprise Me
                     </button>
                 </div>
             </div>
 
-            {/* Results Header */}
-            <div className="flex items-end justify-between border-b-2 border-black pb-4">
-                <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
-                    {randomPosts ? 'Random Picks' : (selectedTag ? `${selectedTag} Posts` : 'All Posts')}
-                </h2>
-                <span aria-live="polite" className="font-mono text-xs font-bold bg-yellow-400 px-2 py-1 border border-black transform -rotate-2 shadow-[2px_2px_0px_rgba(0,0,0,1)] shrink-0 ml-3">
-                    COUNT: {filteredPosts.length}
-                </span>
-            </div>
-
-            <div ref={results}>
-                <PostList posts={filteredPosts} />
-            </div>
-        </div>
+            <ul ref={results} className="archive-list" aria-label="文章列表">
+                {filteredPosts.map(post => <ArchiveEntry key={post.slug} post={post} />)}
+                {!filteredPosts.length && <li className="py-12 text-sm text-neutral-600">暂无文章</li>}
+            </ul>
+        </>
     );
 };
 
