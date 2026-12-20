@@ -1,92 +1,157 @@
-@import './archive-heading.css';
-
 body:has(.project-archive) {
     background-color: #f8f8f5;
 }
 
 .content-container.project-archive {
-    --ink: #232421;
-    --muted: #606561;
-    --accent: #a34126;
+    --ink: #252722;
+    --muted: #5c625c;
+    --accent: #ad4224;
+    --gutter: clamp(1.125rem, 4vw, 3.25rem);
     max-width: 62.5rem;
-    padding-block: 7.625rem 2rem;
+    padding-block: clamp(6.75rem, 9vw, 8rem) 1.5rem;
     color: var(--ink);
 }
 
-.project-archive .archive-header {
-    padding-bottom: 1.875rem;
-    margin-bottom: 0;
-    border-bottom: 1px solid #b7bab4;
-}
-
-.project-record {
-    display: grid;
-    grid-template-columns: 24% minmax(0, 1fr);
-    align-items: start;
-    column-gap: 5%;
-    padding-block: 2.375rem 2rem;
-    border-bottom: 1px solid #d1d3cc;
-    scroll-margin-top: 4.25rem;
-    overflow-wrap: anywhere;
-}
-
-.project-record:target .project-title {
-    color: var(--accent);
-}
-
-.project-plate {
-    margin-top: 1.75rem;
-    align-self: start;
-    cursor: zoom-in;
-}
-
-.project-plate img {
-    width: 100%;
-    aspect-ratio: 6 / 5;
-    object-fit: contain;
-}
-
-.project-detail {
-    grid-column: 2;
-    text-autospace: normal;
-}
-
-.project-record:not(:has(.project-plate)) .project-detail {
-    grid-column: 1 / -1;
-    max-width: 46rem;
-}
-
-.project-meta,
-.project-links,
-.project-footer,
-.project-tech {
+.project-heading,
+.project-tools,
+.project-toggle:not([hidden]) {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
 }
 
-.project-meta {
-    gap: .375rem 1rem;
+.project-heading {
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2.375rem;
+}
+
+.project-heading h1 {
+    font-size: clamp(2.375rem, 4.5vw, 3.375rem);
+    line-height: 1;
+    letter-spacing: -.052em;
+    font-weight: 800;
+}
+
+.project-heading sup {
+    top: 0;
+    margin-left: .65em;
+    vertical-align: top;
+    font: 700 .29em/1.65 var(--font-mono);
+    letter-spacing: -.025em;
     color: var(--accent);
-    font-size: .8125rem;
-    line-height: 1.6;
 }
 
-.project-meta a {
+.project-tools {
+    gap: 2rem;
+    font: 400 .8125rem/1.4 var(--font-mono);
     color: var(--muted);
-    font: 400 .75rem/1.75 var(--font-mono);
 }
 
-.project-meta span::before {
-    content: '/';
-    font-family: var(--font-mono);
-    margin-right: 1rem;
-    color: #adb0a7;
+.project-toggle {
+    gap: .625rem;
+    min-height: 2.75rem;
+    font: 600 .875rem/1.5 var(--font-sans);
+    color: var(--ink);
 }
+
+.project-toggle.is-expanded svg { transform: rotate(180deg); }
+
+/* The tab and its sheet share one paper colour. A shallow overlap joins adjacent files. */
+.project-record {
+    --paper: #ffffff;
+    --mark: #a34126;
+    --tab-height: 2.625rem;
+    --overlap: calc(var(--tab-height) + .25rem);
+    --foot-space: .875rem;
+    position: relative;
+    scroll-margin-top: 5.375rem;
+    overflow-wrap: anywhere;
+    filter: drop-shadow(0 -2px 5px rgb(59 46 26 / 5%));
+}
+
+.project-record:nth-child(3n + 2) { --paper: #e7eeef; --mark: #315e68; }
+.project-record:nth-child(3n) { --paper: #f0ece8; --mark: #80503a; }
+.project-record + .project-record { margin-top: calc(-1 * var(--overlap)); }
+
+.project-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: fit-content;
+    height: var(--tab-height);
+    padding: .25rem 1.5rem 0 var(--gutter);
+    background: var(--paper);
+    border-radius: .625rem .5rem 0 0;
+    font: 400 .8125rem/1 var(--font-mono);
+    color: var(--muted);
+}
+
+.project-tab::after {
+    content: '';
+    position: absolute;
+    inset: 0 -.75rem 0 auto;
+    width: 1.625rem;
+    transform: skewX(30deg);
+    background: inherit;
+    border-radius: 0 .5rem 0 0;
+}
+
+.project-tab span {
+    display: inline-flex;
+    align-items: center;
+    gap: .625rem;
+    font-weight: 700;
+    color: var(--mark);
+}
+
+.project-tab span::before {
+    content: '';
+    width: 1.25rem;
+    height: .5625rem;
+    border-radius: 1px;
+    background: var(--mark);
+}
+
+.project-record .project-detail {
+    padding: .375rem var(--gutter) 1.5rem;
+    background-color: var(--paper);
+    border-radius: 0 .625rem .625rem .625rem;
+    text-autospace: normal;
+}
+
+.project-record:not(:last-child) .project-detail {
+    padding-bottom: calc(var(--foot-space) + var(--overlap));
+}
+
+.project-fold summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1.375rem;
+    align-items: end;
+    gap: 1.5rem;
+    list-style: none;
+    padding-block: .625rem;
+    cursor: pointer;
+    scroll-margin-top: 8rem;
+}
+
+.project-fold summary::-webkit-details-marker { display: none; }
+
+.project-fold summary::after {
+    content: '';
+    margin-bottom: .55rem;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    background:
+        linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+        linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+    color: var(--mark);
+}
+
+.project-fold[open] summary::after { background-size: 100% 2px, 2px 0; }
 
 .project-title {
-    margin-top: .5rem;
-    font-size: clamp(1.25rem, .875rem + .75vw, 1.5rem);
+    font-size: clamp(1.1875rem, 2.15vw, 1.5rem);
     line-height: 1.45;
     font-weight: 700;
     letter-spacing: -.025em;
@@ -94,138 +159,93 @@ body:has(.project-archive) {
     text-wrap: pretty;
 }
 
-.project-record .project-content {
-    color: #484d47;
-    font-size: .9375rem;
-    line-height: 1.9;
-    margin-block: 1rem;
-}
-
-.project-record .project-content p {
-    margin-block: .75em;
-    text-wrap: pretty;
-}
-
-.project-record .project-content strong {
-    color: var(--ink);
-    font-weight: 700;
-}
-
-.project-footer {
-    justify-content: space-between;
-    gap: .25rem 1.5rem;
-    font: 400 .75rem/1.6 var(--font-mono);
-}
-
-.project-tech {
-    color: var(--muted);
-    gap: .25rem .875rem;
-}
-
-.project-links {
-    gap: 0 1.375rem;
-}
-
-.project-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    gap: .4375rem;
-    color: var(--ink);
+.project-event {
+    display: block;
+    margin-bottom: .4375rem;
     font-size: .8125rem;
-    font-weight: 700;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--mark);
 }
 
-.project-link svg {
-    color: var(--accent);
-    stroke-linejoin: round;
-    stroke-linecap: round;
+.project-record .project-content {
+    color: #444943;
+    font-size: .95rem;
+    line-height: 1.85;
+    padding-block: .375rem .75rem;
 }
 
-.project-record a:is(:hover, :focus-visible, :active) {
-    color: var(--accent);
-}
-
-.project-archive :is(a, button):focus-visible {
-    outline: 2px solid var(--accent);
+.project-record .project-content p { margin-block: .65em; text-wrap: pretty; }
+.project-record .project-content > :first-child { margin-top: 0; }
+.project-record .project-content > :last-child { margin-bottom: 0; }
+.project-record .project-content strong { color: var(--ink); font-weight: 700; }
+.project-record .project-footer { margin-top: .125rem; }
+.project-record .project-link svg { color: var(--mark); }
+.project-record:target .project-title { color: var(--mark); }
+.project-archive :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--mark, var(--accent));
     outline-offset: 4px;
 }
-
-html:has(.project-viewer[open]) {
-    overflow: hidden;
+.project-archive :is(.project-toggle, .project-tab, .project-link):is(:hover, :focus-visible, :active) {
+    color: var(--mark, var(--accent));
 }
 
+/* The Markdown and all links remain usable without motion or scripting. */
+@media (prefers-reduced-motion: no-preference) {
+    .project-toggle svg { transition: transform 220ms; }
+    .project-fold summary::after { transition: background-size 180ms; }
+    .project-title { transition: color 160ms; }
+    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+        .project-fold::details-content {
+            interpolate-size: allow-keywords;
+            block-size: 0;
+            overflow: clip;
+            transition: block-size 300ms cubic-bezier(.22,.7,.25,1), content-visibility 300ms allow-discrete;
+        }
+        .project-fold[open]::details-content { block-size: auto; }
+        .project-fold.is-jumping::details-content { transition: none; }
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .project-fold summary:hover { color: var(--mark); }
+}
+
+/* Only projects with an explicit cover have a photo or a viewer. */
+.project-photo { display: block; width: fit-content; margin: 0 auto 1rem; cursor: zoom-in; }
+.project-record .project-photo img { margin: 0; max-height: 22rem; object-fit: contain; }
+html:has(.project-viewer[open]) { overflow: hidden; }
 .project-viewer {
     margin: auto;
-    width: min(100% - 2rem, 43rem);
-    padding: 3.5rem clamp(1rem, 4vw, 3rem) 1.75rem;
-    border: 0;
-    border-radius: 4px;
-    background-color: #f8f8f5;
+    width: min(100% - 2rem, 54rem);
+    padding: 3rem 1rem 1.5rem;
+    border-radius: 6px;
+    background: #faf8f0;
     color: var(--ink);
-    cursor: zoom-out;
 }
-
-.project-viewer::backdrop {
-    background-color: rgb(33 36 31 / 42%);
-}
-
+.project-viewer::backdrop { background-color: rgb(33 36 31 / 42%); }
 .project-viewer button {
     position: absolute;
-    inset: .5rem .5rem auto auto;
+    inset: .25rem .25rem auto auto;
     width: 2.75rem;
     height: 2.75rem;
     font: 400 1.625rem/1 var(--font-sans);
 }
-
-.project-viewer img {
-    margin: auto;
-    max-height: 60dvh;
-    object-fit: contain;
-}
-
-.project-viewer figcaption {
-    margin-top: 1.5rem;
-    text-align: center;
-    font-size: .875rem;
-    line-height: 1.6;
-    text-wrap: pretty;
-    overflow-wrap: anywhere;
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .project-plate { transition: transform 230ms ease-out; }
-    .project-link { transition: color 160ms; }
-    .project-link svg { transition: transform 200ms ease-out; }
-    .project-link:hover svg { transform: translateY(-2px); }
-}
-
-@media (width < 50rem) {
-    .project-record {
-        grid-template-columns: minmax(0, 1fr) clamp(5rem, 23vw, 8rem);
-        gap: .375rem 1rem;
-        padding-block: 1.625rem 1.125rem;
-    }
-
-    .project-detail { display: contents; }
-    .project-meta { grid-column: 1 / -1; }
-    .project-title { grid-column: 1; align-self: center; margin-top: 0; }
-    .project-plate { grid-area: 2 / 2; margin-top: 0; align-self: center; }
-    .project-record:not(:has(.project-plate)) .project-title,
-    .project-record .project-content,
-    .project-footer { grid-column: 1 / -1; }
-    .project-record .project-content { margin-block: .5rem; }
-    .project-record .project-content > :first-child { margin-top: 0; }
-    .project-record .project-content > :last-child { margin-bottom: 0; }
-    .project-footer { margin-top: .375rem; }
-}
+.project-viewer img { margin: auto; max-height: 65dvh; object-fit: contain; }
+.project-viewer figcaption { margin-top: 1rem; font-size: .875rem; text-align: center; overflow-wrap: anywhere; }
 
 @media (width < 40rem) {
-    .content-container.project-archive { padding-block: 6.25rem 0; }
-    .project-archive .archive-header { padding-bottom: 1.5rem; }
-    .project-meta { gap: .125rem .75rem; font-size: .75rem; }
-    .project-meta span::before { margin-right: .75rem; }
-    .project-footer { flex-direction: column; align-items: flex-start; gap: .5rem; }
-    .project-tech { font-size: .6875rem; }
-    .project-links { column-gap: 1.75rem; }
+    .content-container.project-archive { padding-top: 6.25rem; padding-bottom: 0; }
+    .project-heading { margin-bottom: 1.875rem; }
+    .project-tools > span { display: none; }
+    .project-toggle { font-size: .8125rem; gap: .375rem; }
+    .project-tab { gap: .75rem; font-size: .75rem; padding-right: 1.125rem; }
+    .project-record { --tab-height: 2.25rem; --foot-space: .5rem; }
+    .project-record .project-detail { padding-block: .375rem 1rem; }
+    .project-fold summary { align-items: center; gap: .75rem; grid-template-columns: minmax(0, 1fr) 1rem; }
+    .project-fold summary::after { margin-bottom: 0; width: 1rem; height: 1rem; }
+    .project-event { font-size: .75rem; }
+    .project-record .project-content { font-size: .9375rem; line-height: 1.8; }
+    .project-record .project-footer { margin-top: .375rem; gap: .375rem; }
 }

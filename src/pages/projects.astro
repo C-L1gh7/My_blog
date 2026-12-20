@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ProjectRecord from '../components/ProjectRecord.astro';
 import { getCollection } from 'astro:content';
 import { latestModification } from '../utils/modified';
 import { newestFirst } from '../utils/content';
@@ -8,16 +8,7 @@ import '../styles/projects.css';
 
 const projects = (await getCollection('projects')).sort(newestFirst);
 const years = [...new Set(projects.map(({ data }) => data.date.trim().slice(0, 4)))].reverse();
-const drawings = import.meta.glob<string>('/src/assets/projects/**/*.svg', {
-    eager: true, import: 'default', query: '?url',
-});
-
-// The optional drawings mirror the Markdown paths, independently of the public project IDs.
-function drawingFor(filePath?: string) {
-    if (!filePath) return;
-    const path = filePath.replace('src/content/', '/src/assets/').replace(/\.mdx?$/, '.svg');
-    return drawings[path];
-}
+const hasImages = projects.some(({ data }) => data.image);
 ---
 
 <BaseLayout
@@ -26,56 +17,90 @@ function drawingFor(filePath?: string) {
     description="袁焕予(C_L1gh7) 的项目展示"
 >
     <main class="content-container project-archive">
-        <header class="archive-header">
-            <h1>Projects</h1>
-            <p class="archive-summary">
-                <span>{projects.length} 个项目</span>
-                {years.length > 0 && <span class="archive-years">
-                    {years.length === 1 ? years[0] : `${years[0]} – ${years.at(-1)}`}
-                </span>}
-            </p>
+        <header class="project-heading">
+            <h1>Projects<sup aria-label={`${projects.length} 个项目`}>{String(projects.length).padStart(2, '0')}</sup></h1>
+            <div class="project-tools">
+                {years.length > 0 && <span>{years.length === 1 ? years[0] : `${years[0]} – ${years.at(-1)}`}</span>}
+                <button type="button" hidden class="project-toggle" aria-controls="project-files">
+                    <span>全部展开</span>
+                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                        <path d="m5 4 5 4 5-4m-10 7 5 4 5-4" />
+                    </svg>
+                </button>
+            </div>
         </header>
-        {projects.map(entry => <ProjectCard entry={entry} drawing={drawingFor(entry.filePath)} />)}
-        <dialog class="project-viewer" aria-labelledby="project-caption">
-            <button type="button" aria-label="关闭插图">×</button>
-            <figure>
-                <img alt="" />
-                <figcaption id="project-caption"></figcaption>
-            </figure>
-        </dialog>
+        <div id="project-files">
+            {projects.map((entry, index) => <ProjectRecord entry={entry} position={index + 1} />)}
+            {!projects.length && <p>暂无项目</p>}
+        </div>
+        {hasImages && (
+            <dialog class="project-viewer" aria-labelledby="project-caption">
+                <form method="dialog"><button aria-label="关闭图片">×</button></form>
+                <figure>
+                    <img alt="" />
+                    <figcaption id="project-caption"></figcaption>
+                </figure>
+            </dialog>
+        )}
     </main>
 </BaseLayout>
 
 <script>
-    const viewer = document.querySelector<HTMLDialogElement>('.project-viewer')!;
-    const preview = viewer.querySelector('img')!;
-    const caption = viewer.querySelector('figcaption')!;
-    viewer.addEventListener('click', () => viewer.close());
+    const files = Array.from(document.querySelectorAll<HTMLDetailsElement>('.project-fold'));
+    const toggle = document.querySelector<HTMLButtonElement>('.project-toggle')!;
+    const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>('.project-tab'));
+    const allOpen = () => files.every(file => file.open);
+    function updateButton() {
+        const expanded = allOpen();
+        toggle.querySelector('span')!.textContent = expanded ? '全部收起' : '全部展开';
+        toggle.classList.toggle('is-expanded', expanded);
+    }
 
-    // Tilt the illustration only. The text and links stay anchored while reading or selecting.
-    const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    document.querySelectorAll<HTMLElement>('[data-project-card]').forEach(card => {
-        const plate = card.querySelector<HTMLButtonElement>('.project-plate');
-        if (!plate) return;
-        const image = plate.querySelector('img')!;
-        plate.addEventListener('click', () => {
-            preview.src = image.currentSrc || image.src;
-            caption.textContent = image.alt;
-            viewer.showModal();
+    if (files.length > 1) {
+        toggle.hidden = false;
+        toggle.addEventListener('click', () => {
+            const open = !allOpen();
+            files.forEach(file => { file.open = open; });
         });
+        files.forEach(file => file.addEventListener('toggle', updateButton));
+        updateButton();
+    }
 
-        const reset = () => plate.style.removeProperty('transform');
-
-        card.addEventListener('pointermove', event => {
-            if (!motion.matches || event.pointerType === 'touch' || event.buttons) return;
-            const rect = card.getBoundingClientRect();
-            const x = (event.clientX - rect.left) / rect.width - .5;
-            const y = (event.clientY - rect.top) / rect.height - .5;
-            plate.style.transform = `perspective(700px) rotateX(${-y * 7}deg) rotateY(${x * 10}deg)`;
+    // Links from the timeline and search use the collection ID, including non-ASCII filenames.
+    function revealProject() {
+        // On first load the URL is ready before the browser has applied :target.
+        const record = tabs.find(tab => tab.hash === location.hash)?.closest('article');
+        const file = record?.querySelector('details');
+        if (!record || !file) return;
+        file.classList.add('is-jumping');
+        file.open = true;
+        record.scrollIntoView({ block: 'start' });
+        file.classList.remove('is-jumping');
+    }
+    revealProject();
+    window.addEventListener('hashchange', revealProject);
+    tabs.forEach(tab => {
+        tab.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            if (tab.hash === location.hash) revealProject();
         });
-        card.addEventListener('pointerdown', reset);
-        card.addEventListener('pointerleave', reset);
-        card.addEventListener('pointercancel', reset);
-        motion.addEventListener('change', reset);
     });
+
+    const viewer = document.querySelector<HTMLDialogElement>('.project-viewer');
+    if (viewer) {
+        const preview = viewer.querySelector('img')!;
+        const caption = viewer.querySelector('figcaption')!;
+        viewer.addEventListener('click', event => {
+            if (event.target === viewer) viewer.close();
+        });
+        document.querySelectorAll<HTMLAnchorElement>('.project-photo').forEach(photo => {
+            photo.addEventListener('click', event => {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                preview.src = photo.href;
+                caption.textContent = photo.querySelector('img')!.alt;
+                viewer.showModal();
+            });
+        });
+    }
 </script>

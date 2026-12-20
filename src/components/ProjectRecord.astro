@@ -1,0 +1,77 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { normalizeDate } from '../utils/content';
+import '../styles/project-links.css';
+
+interface Props {
+    entry: CollectionEntry<'projects'>;
+    position?: number;
+}
+
+const { entry, position = 1 } = Astro.props;
+const project = entry.data;
+const { Content } = await render(entry);
+const date = normalizeDate(project.date);
+const id = `project-${entry.id}`;
+const parts = project.title.match(/^(.+?[（(].+?[）)])\s*-\s*(.+)$/u);
+const title = parts?.[2] ?? project.title;
+---
+
+<article id={id} tabindex={-1} class="project-record" data-project-card>
+    <a class="project-tab" href={`#${id}`} aria-label={`${date}，定位到${title}`}>
+        <span aria-hidden="true">{String(position).padStart(2, '0')}</span>
+        <time datetime={date}>{date}</time>
+    </a>
+    <div class="project-detail">
+        <details class="project-fold" open={position === 1}>
+            <summary>
+                <h2 class="project-title">
+                    {parts && <span class="project-event">{parts[1]}</span>}
+                    {title}
+                </h2>
+            </summary>
+            <div class="project-content prose prose-sm max-w-none">
+                {project.image && (
+                    <a class="project-photo" href={project.image} target="_blank" rel="noopener noreferrer"
+                        aria-haspopup="dialog" aria-label={`放大查看「${title}」图片`}>
+                        <img src={project.image} alt={title} loading="lazy" />
+                    </a>
+                )}
+                <Content />
+            </div>
+        </details>
+        <div class="project-footer">
+            <div class="project-tech">
+                {project.technologies.map(tech => <span>{tech}</span>)}
+            </div>
+            {(project.codeUrl || project.docsUrl || project.videoUrl) && (
+                <div class="project-links">
+                    {project.codeUrl && (
+                        <a href={project.codeUrl} target="_blank" rel="noopener noreferrer" class="project-link"
+                            aria-label={`Code，${title}`}>
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                            </svg> Code
+                        </a>
+                    )}
+                    {project.docsUrl && (
+                        <a href={project.docsUrl} target="_blank" rel="noopener noreferrer" class="project-link"
+                            aria-label={`Docs，${title}`}>
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>
+                            </svg> Docs
+                        </a>
+                    )}
+                    {project.videoUrl && (
+                        <a href={project.videoUrl} target="_blank" rel="noopener noreferrer" class="project-link"
+                            aria-label={`Video，${title}`}>
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg> Video
+                        </a>
+                    )}
+                </div>
+            )}
+        </div>
+    </div>
+</article>
